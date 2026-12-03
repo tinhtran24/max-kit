@@ -1,10 +1,13 @@
-# Evidence-rich PR body contract (#1195)
+# Evidence-rich PR body contract
 
 `mk-ship` must create/update PR bodies with these sections (headings localized
-to the effective writing language; English forms shown). Validate with:
+to the effective writing language; English forms shown). When the knowledgebase
+sets `prBody.sections`, those sections replace the ones below. Start from the
+plan, then fill what only you know and validate:
 
 ```bash
-gh pr view "$PR" --json body -q .body | mk pr-body check
+mk pr-body from-plan --out pr.md          # outcome, plan items, phases, decisions, evidence
+gh pr view "$PR" --json body -q .body | mk pr-body check --filled
 ```
 
 ## Required sections

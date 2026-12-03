@@ -63,6 +63,7 @@ Run inside a knowledgebase (`npm run <script>` wraps each one).
 | `mk checks list` / `checks run <file...>` | The edit checks in `checks.onEdit`; the post-tool hook runs the same checks after every agent edit |
 | `mk plan items [--markdown]` / `plan items --check --file f` | The plan items every plan must answer; check a plan text |
 | `mk evidence add <ID> (--pr <url> \| --run <file> \| --url <url>)` | Add one evidence line to a feature; a PR is recorded with its merge and CI state |
+| `mk pr-body from-plan [<plan>] [--out f]` / `pr-body check [--filled]` | Build the PR body from the plan and the feature's evidence; check its sections (and that they are filled) |
 | `mk docs check [<id>]` | Docs gate for app repos: line budgets, ADR and link-table ids, relative links, routing tables; `mk check` runs it too |
 | `mk skills lint` / `skills list` | Check skill packs; list packs |
 | `max-kit adapters list` / `adapters show <id>` | Runtimes the kit can render for |
@@ -136,6 +137,23 @@ After every agent edit (Claude `Edit`/`Write`/`MultiEdit`/`NotebookEdit`, Codex 
 - `AGENTS.md` gets a "Plan first" section with the items (runtimes without a plan mode follow it), and the session-start context repeats the rule.
 - `plan.items` replaces the eight default items (task and sources, scope, data changes, where the logic lives, interfaces and permissions, rules and risks, verification, docs impact and open questions). Each item is a label or `{ "label", "ask" }`.
 - `mk plan create` adds a `## Plan items` section; `mk plan validate` fails until every item is answered ("none" and the reason counts). `mk plan items --check --stdin` checks a plan written in chat or a PR body.
+
+### PR body from the plan
+
+`mk pr-body from-plan` turns the approved plan into the PR description: one `##` section per entry in `prBody.sections`, each filled from the plan (`outcome`, `plan-items`, `item:<id>`, `phases`, `decisions`, `questions`, `issues`) and the feature's evidence (`verification`). A section with nothing to fill it gets a `<!-- fill in -->` marker; `mk pr-body check --filled` fails until those are written. Without `prBody`, the default contract applies (summary, delegation, decisions, deviations, evidence, checklist, human actions, plus Linked Issues and Ship Mode).
+
+```json
+"prBody": {
+  "sections": [
+    { "title": "Plan", "from": "plan-items" },
+    { "title": "Verification", "from": "verification" },
+    { "title": "Docs impact", "from": "item:impact" },
+    { "title": "Decisions / for the reviewer", "from": "decisions" }
+  ]
+}
+```
+
+Hosts that cannot read a PR template from a file (set it as the repository's default description instead) can paste the output directly.
 
 ### Docs gate
 

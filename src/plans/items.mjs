@@ -59,24 +59,27 @@ function locateItems(text, items) {
   return found;
 }
 
-export function checkItems(text, items) {
+export function itemAnswers(text, items) {
   const src = String(text || "").replace(/\r\n/g, "\n");
   const found = locateItems(src, items);
   const starts = found.filter((f) => f.start >= 0).map((f) => f.start);
-  const problems = [];
-  for (const f of found) {
-    if (f.start < 0) {
-      problems.push(`item ${f.n} "${f.item.label}" is missing`);
-      continue;
-    }
+  return found.map((f) => {
+    if (f.start < 0) return { ...f, found: false, answer: "" };
     const nextItem = Math.min(...starts.filter((s) => s > f.start), src.length);
     let body = src.slice(f.bodyStart, nextItem);
     if (f.heading) {
       const stop = body.search(/^#{1,6}[ \t]/m);
       if (stop >= 0) body = body.slice(0, stop);
     }
-    const answer = body.replace(/<!--[\s\S]*?-->/g, "").trim();
-    if (!answer || PLACEHOLDER.test(answer)) problems.push(`item ${f.n} "${f.item.label}" is not answered${NONE.test(answer) ? "" : ' (write "none" and the reason if it does not apply)'}`);
+    return { ...f, found: true, answer: body.replace(/<!--[\s\S]*?-->/g, "").trim() };
+  });
+}
+
+export function checkItems(text, items) {
+  const problems = [];
+  for (const f of itemAnswers(text, items)) {
+    if (!f.found) problems.push(`item ${f.n} "${f.item.label}" is missing`);
+    else if (!f.answer || PLACEHOLDER.test(f.answer)) problems.push(`item ${f.n} "${f.item.label}" is not answered${NONE.test(f.answer) ? "" : ' (write "none" and the reason if it does not apply)'}`);
   }
   return problems;
 }

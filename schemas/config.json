@@ -573,6 +573,62 @@
         }
       }
     },
+    "prBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "PR body sections for mk pr-body check and from-plan; without it the default contract applies",
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "aliases": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "from": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ],
+                    "description": "outcome, plan-items, phases, verification, decisions, questions, issues, or item:<id>"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "traceability": {
+          "type": "boolean",
+          "description": "Also require Linked Issues and Ship Mode (default: true only for the default contract)"
+        }
+      }
+    },
     "boot": {
       "type": "object",
       "properties": {

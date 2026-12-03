@@ -17,7 +17,7 @@ export const COMMANDS = {
   journal: ["./journal.mjs", "Session journals in plans/journals: create, list, show, validate"],
   handoff: ["./handoff.mjs", "Live state for a continuation note: branch, changes, current plan, active features [--json]"],
   lang: ["./lang.mjs", "Writing language for human-facing prose (MAX_KIT_LANGUAGE, prefs locale.responseLanguage) [--json]"],
-  "pr-body": ["./pr-body.mjs", "Check a pull request body has the required sections: pr-body check [--loose] [--file f]"],
+  "pr-body": ["./pr-body.mjs", "PR body: pr-body check [--loose] [--filled] [--file f] | pr-body from-plan [<plan>] [--feature ID] [--out f]"],
   plan: ["./plan.mjs", "Implementation plans as files: create, show, check, update, resolve, validate (mk plan help)"],
   prefs: ["./prefs.mjs", "Preferences: resolve, get, set, unset [--scope project|user]"],
   secrets: ["./secrets.mjs", "Encrypted local vault: set, get, search, run --env VAR=REF, approve, audit (mk secrets help)"],
@@ -31,7 +31,7 @@ export const COMMAND_NAMES = Object.keys(COMMANDS);
 
 export const SUBCOMMANDS = {
   plan: ["create", "add-phase", "list", "search", "show", "status", "check", "uncheck", "update", "use", "resolve", "validate", "items", "close", "archive", "help"],
-  "pr-body": ["check"],
+  "pr-body": ["check", "from-plan"],
   improve: ["status", "events", "nudge", "clear"],
   journal: ["create", "list", "show", "validate"],
   prefs: ["resolve", "get", "set", "unset", "validate"],

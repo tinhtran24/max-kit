@@ -1,6 +1,6 @@
 # Writing language for GitHub prose
 
-Shared by `mk-ship` and `mk-review-pr` (#1195).
+Shared by `mk-ship` and `mk-review-pr`.
 
 ## Resolve before authoring
 
