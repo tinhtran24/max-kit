@@ -142,9 +142,10 @@ effective language, with exact `Closes #N` / `Relates to #N` keywords for the
 Step 2 issues. Keep the PR **title** English conventional-commit form.
 
 Create with `gh pr create --base <target-branch>`, or `gh pr edit` when a PR
-already exists for this branch (same contract). Validate before finishing:
+already exists for this branch (same contract). Start from `mk pr-body from-plan --out <file>` when a plan exists, and
+validate before finishing:
 ```bash
-gh pr view --json body -q .body | mk pr-body check
+gh pr view --json body -q .body | mk pr-body check --filled
 ```
 
 **Output the PR URL** — this is the final output the user sees.
