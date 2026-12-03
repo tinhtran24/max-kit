@@ -67,6 +67,7 @@ Run inside a knowledgebase (`npm run <script>` wraps each one).
 | `mk adr new "<title>" [--supersedes N] [--partly]` / `adr supersede` / `adr list` / `adr check` | Architecture decision records: numbering, template, index, supersede links both ways |
 | `mk lang check [files] [--commits <range>] [--message-file f] [--id x]` | Reject forbidden scripts (for example Vietnamese in an English-only repo) in files, a commit range or a message |
 | `mk githooks install [--id x]` / `githooks status` | `.githooks/commit-msg` running `mk lang check`, and `core.hooksPath` for this checkout |
+| `mk layers init <repo> [--areas a,b]` / `layers check [<repo>]`; `mk skills lint --local [<repo>]` | Layered agent instructions in an app repo and its own skills |
 | `mk docs check [<id>]` | Docs gate for app repos: line budgets, ADR and link-table ids, relative links, routing tables; `mk check` runs it too |
 | `mk skills lint` / `skills list` | Check skill packs; list packs |
 | `max-kit adapters list` / `adapters show <id>` | Runtimes the kit can render for |
@@ -110,7 +111,7 @@ App checkouts live inside the knowledgebase folder (listed in `.gitignore` and i
 }
 ```
 
-Repository gates (each off until configured): checks after every agent edit (`checks.onEdit`), verification gates (`harness.smoke`, `harness.passingRequires`), plan first (`plan`), the PR body from the plan (`prBody`), the language of a repository (`language`) and the docs gate (`docs`). Settings and examples: [docs/gates.md](docs/gates.md). Full schema: [schemas/config.json](schemas/config.json).
+Repository gates (each off until configured): checks after every agent edit (`checks.onEdit`), verification gates (`harness.smoke`, `harness.passingRequires`), plan first (`plan`), the PR body from the plan (`prBody`), the language of a repository (`language`), the docs gate (`docs`) and layered instructions (`mk layers`). Settings and examples: [docs/gates.md](docs/gates.md). Full schema: [schemas/config.json](schemas/config.json).
 
 ## Developing max-kit
 
