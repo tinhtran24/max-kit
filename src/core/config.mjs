@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { existingDir, readJson } from "./util.mjs";
 import { normaliseChecks } from "./checks.mjs";
 import { normaliseDocs } from "./docs-check.mjs";
+import { normaliseLanguage } from "./lang-check.mjs";
 import { planConfig } from "../plans/items.mjs";
 import { harnessGates } from "./harness/passing.mjs";
 
@@ -109,6 +110,7 @@ export function loadConfig(root) {
     },
     checks: normaliseChecks(raw.checks),
     docs: normaliseDocs(raw.docs),
+    language: normaliseLanguage(raw.language),
     plan: { ...planConfig(raw.plan), enforced: raw.plan?.first === true || Array.isArray(raw.plan?.items) },
     boot: {
       maxChars: raw.boot?.maxChars ?? 9000,

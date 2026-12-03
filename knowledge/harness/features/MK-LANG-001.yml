@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../../../schemas/feature.json
+id: MK-LANG-001
+title: "Repository language check and commit-msg hook"
+area: docs
+priority: medium
+state: active
+verification_level: contract
+trigger:
+  type: user_request
+  summary: "Phase 10 step 9g of docs/plan.md: a repository that must stay in one
+    language rejects other scripts in files, commit messages and PR ranges."
+behavior: >
+  mk lang check scans a language entry's tracked files (allow-listed, ignored
+  and binary files skipped, text NFC-normalised, case ignored), a commit range,
+  or one message file, for the scripts in forbid (named sets or regex
+  patterns). mk githooks install writes a shared .githooks/commit-msg that runs
+  the check through the nearest max-kit and sets core.hooksPath, without
+  replacing another hooks folder or hook unless forced. mk lang without a
+  subcommand still prints the writing language.
+scope:
+  in:
+    - src/core/lang-check.mjs, src/core/githooks.mjs, src/cli/lang.mjs check, src/cli/githooks.mjs
+    - language in schemas/config.json; doctor validates it; README gate sections moved to docs/gates.md
+  out:
+    - translating or rewriting text that fails the check
+acceptance:
+  - id: AC1
+    then: files with a forbidden script are reported by line; allowed, ignored and binary files are skipped; decomposed and upper-case text is caught
+  - id: AC2
+    then: named scripts and regex patterns work; a message file and a commit range are checked
+  - id: AC3
+    then: the installed hook blocks a commit message in a forbidden script and lets an English one through
+  - id: AC4
+    then: install is idempotent and refuses another hooks folder or a foreign hook without --force
+watch:
+  - src/core/lang-check.mjs
+  - src/core/githooks.mjs
+  - src/cli/githooks.mjs
+verification:
+  mode: automated
+  commands:
+    - run: npm test
+      covers: [ AC1, AC2, AC3, AC4 ]
+  expected_result: "test/lang-check.test.mjs passes with the full suite (the hook test runs on POSIX hosts)."
+evidence: []
+unknowns: []
+updated_at: 2026-12-03

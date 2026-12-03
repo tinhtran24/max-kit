@@ -8,6 +8,7 @@ import { validateDocs } from "../core/docs-check.mjs";
 import { validatePlanConfig } from "../plans/items.mjs";
 import { validateGates } from "../core/harness/passing.mjs";
 import { validatePrSections } from "../core/pr-sections.mjs";
+import { validateLanguage } from "../core/lang-check.mjs";
 
 export default async function doctor() {
   let problems = 0;
@@ -40,7 +41,7 @@ export default async function doctor() {
   fs.existsSync(path.join(root, ".git")) ? ok("git repository") : bad("not a git repository; run git init");
   fs.existsSync(path.join(root, "node_modules", "yaml")) || fs.existsSync(path.join(root, "node_modules", "max-kit")) ? ok("dependencies installed") : bad("dependencies missing; run npm install");
 
-  const checkProblems = [...validateChecks(cfg.raw.checks), ...validateDocs(cfg.raw.docs), ...validatePlanConfig(cfg.raw.plan), ...validateGates(cfg.raw.harness), ...validatePrSections(cfg.raw.prBody)];
+  const checkProblems = [...validateChecks(cfg.raw.checks), ...validateDocs(cfg.raw.docs), ...validatePlanConfig(cfg.raw.plan), ...validateGates(cfg.raw.harness), ...validatePrSections(cfg.raw.prBody), ...validateLanguage(cfg.raw.language)];
   for (const p of checkProblems) bad(p);
   if (!checkProblems.length && cfg.checks.onEdit.length) ok(`${cfg.checks.onEdit.length} edit check(s) configured`);
   if (!checkProblems.length && cfg.docs.length) ok(`${cfg.docs.length} docs check(s) configured`);
