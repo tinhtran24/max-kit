@@ -3,7 +3,7 @@ id: MK-PR-001
 title: "PR body from the plan, with configurable sections"
 area: delivery
 priority: medium
-state: active
+state: passing
 verification_level: contract
 trigger:
   type: user_request
@@ -17,19 +17,25 @@ behavior: >
   unfilled sections. Without prBody the default contract is unchanged.
 scope:
   in:
-    - src/core/pr-sections.mjs, src/plans/pr-body.mjs, src/cli/pr-body.mjs, itemAnswers in src/plans/items.mjs
-    - prBody in schemas/config.json; doctor validates it; ship and review-pr references
+    - src/core/pr-sections.mjs, src/plans/pr-body.mjs, src/cli/pr-body.mjs,
+      itemAnswers in src/plans/items.mjs
+    - prBody in schemas/config.json; doctor validates it; ship and review-pr
+      references
   out:
     - opening or editing the PR on a host (ship skills and gh do that)
 acceptance:
   - id: AC1
-    then: the default contract is filled from the plan and the feature's evidence, leaving delegation, deviations and ship mode to fill in
+    then: the default contract is filled from the plan and the feature's evidence,
+      leaving delegation, deviations and ship mode to fill in
   - id: AC2
-    then: custom sections take plan items, single items, verification and decisions; aliases match; no traceability unless asked
+    then: custom sections take plan items, single items, verification and decisions;
+      aliases match; no traceability unless asked
   - id: AC3
-    then: check --filled fails an empty or TODO section; the existing check behaviour and its tests are unchanged
+    then: check --filled fails an empty or TODO section; the existing check
+      behaviour and its tests are unchanged
   - id: AC4
-    then: the CLI writes the body to a file that check --filled reads with the configured sections
+    then: the CLI writes the body to a file that check --filled reads with the
+      configured sections
 watch:
   - src/core/pr-sections.mjs
   - src/plans/pr-body.mjs
@@ -39,7 +45,10 @@ verification:
   commands:
     - run: npm test
       covers: [ AC1, AC2, AC3, AC4 ]
-  expected_result: "test/pr-body.test.mjs and test/lang-prbody.test.mjs pass with the full suite."
-evidence: []
+  expected_result: "test/pr-body.test.mjs and test/lang-prbody.test.mjs pass with
+    the full suite."
+evidence:
+  - harness/runs/2026-12-03-verify-mk-pr-001.md
 unknowns: []
 updated_at: 2026-12-03
+last_verified_at: 2026-12-03
