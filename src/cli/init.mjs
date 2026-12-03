@@ -84,7 +84,7 @@ updated_at: ${date}
 }
 
 export default async function init(argv) {
-  const args = parseArgs(argv, { flags: ["force", "no-git", "detect"], options: ["project", "id-prefix", "profile", "kit", "targets"] });
+  const args = parseArgs(argv, { flags: ["force", "no-git", "detect", "plan-first"], options: ["project", "id-prefix", "profile", "kit", "targets"] });
   const target = path.resolve(args._[0] || ".");
   const project = args.options.project || path.basename(target);
   const prefix = (args.options["id-prefix"] || project.replace(/[^a-z0-9]/gi, "").slice(0, 4)).toUpperCase();
@@ -112,6 +112,7 @@ export default async function init(argv) {
     guards: { riskyCommands: { extend: [] }, migrationPaths: { extend: [] } },
     harness: { staleActiveDays: 30, staleVerifiedDays: 120 },
     boot: { maxChars: 9000, maxInstructionLines: 80 },
+    ...(args.flags["plan-first"] ? { plan: { first: true } } : {}),
     kitVersion: kitVersion()
   };
   fs.writeFileSync(path.join(target, CONFIG_FILE), `${JSON.stringify(config, null, 2)}\n`);

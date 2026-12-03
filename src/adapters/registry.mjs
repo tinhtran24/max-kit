@@ -78,7 +78,8 @@ export async function getAdapter(id, cfg) {
 export function renderTargets(model, targets) {
   const files = new Map();
   const errors = [];
-  const add = (file, owner) => {
+  const add = (raw, owner) => {
+    const file = raw.json && raw.content === undefined ? { ...raw, content: JSON.stringify(raw.json) } : raw;
     const prev = files.get(file.path);
     if (prev && prev.content !== file.content) errors.push(`${file.path}: rendered differently by ${prev.owner} and ${owner}`);
     else files.set(file.path, { ...file, owner });

@@ -30,13 +30,19 @@ Automated features (`verification.commands`):
 npm run verify -- <ID>            # add --dry-run first to see the commands
 ```
 
-It runs each command in its repo, writes `harness/runs/<date>-verify-<id>.md` with the commit, branch and redacted output, and on success adds the evidence and sets `passing` (unless unknowns are open or the repo is dirty). Commands that match a risky pattern need the user's yes, then `--allow-risky`.
+It runs each command in its repo, writes `harness/runs/<date>-verify-<id>.md` with the commit, branch and redacted output, and on success adds the evidence and sets `passing` (unless unknowns are open, the repo is dirty, or a gate below still needs evidence). Commands that match a risky pattern need the user's yes, then `--allow-risky`.
 
 Manual features (`verification.protocol`):
 
 1. Follow the protocol.
-2. `npm run new:run -- <ID>[,<ID>] <slug> [--repo <id>]`; fill `result`, `tier` (high | low, with the reason) and the observed output. Use `pr:` instead of `commit` when verifying a pull request.
+2. `npm run new:run -- <ID>[,<ID>] <slug> [--repo <id>] [--level e2e|endpoint|golden_path|manual]`; fill `result`, `tier` (high | low, with the reason) and the observed output, then `mk evidence add <ID> --run <file>`.
 3. Fake data only; no customer data.
+
+Gates from the config:
+
+- A feature whose `tags` include one in `harness.smoke.tags` (for example ui, auth, money) needs a passed run at a smoke level before it can be `passing`; record the smoke or end-to-end run as above.
+- With `harness.passingRequires`, the feature stays `active` until `mk evidence add <ID> --pr <url>` records a merged pull request (and green CI for `ci-green`); without `gh`, check the PR yourself and pass `--merged` and `--ci`.
+- One task adds one evidence line to the feature that owns the capability. Do not create a feature per ticket.
 
 High-risk features: before marking `passing`, ask the `verifier` agent (fresh context) to check the feature against its evidence.
 

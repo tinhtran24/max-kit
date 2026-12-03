@@ -3,6 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { existingDir, readJson } from "./util.mjs";
 import { normaliseChecks } from "./checks.mjs";
+import { normaliseDocs } from "./docs-check.mjs";
+import { planConfig } from "../plans/items.mjs";
+import { harnessGates } from "./harness/passing.mjs";
 
 export const CONFIG_FILE = "max-kit.config.json";
 export const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -101,9 +104,12 @@ export function loadConfig(root) {
       idPattern: raw.harness?.idPattern || (idPrefix ? `^${idPrefix}(-[A-Z0-9]+)+-[0-9]{3}$` : "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+-[0-9]{3}$"),
       staleActiveDays: raw.harness?.staleActiveDays ?? 30,
       staleVerifiedDays: raw.harness?.staleVerifiedDays ?? 120,
-      staleEvidence: raw.harness?.staleEvidence === "error" ? "error" : "warn"
+      staleEvidence: raw.harness?.staleEvidence === "error" ? "error" : "warn",
+      ...harnessGates(raw.harness)
     },
     checks: normaliseChecks(raw.checks),
+    docs: normaliseDocs(raw.docs),
+    plan: { ...planConfig(raw.plan), enforced: raw.plan?.first === true || Array.isArray(raw.plan?.items) },
     boot: {
       maxChars: raw.boot?.maxChars ?? 9000,
       maxInstructionLines: raw.boot?.maxInstructionLines ?? 80,

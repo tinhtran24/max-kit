@@ -3,6 +3,7 @@ import path from "node:path";
 import { parseArgs } from "./args.mjs";
 import { findRoot, loadConfig } from "../core/config.mjs";
 import { loadFeatures } from "../core/harness/store.mjs";
+import { checkItems, DEFAULT_ITEMS, itemsInstruction, itemsTemplate } from "../plans/items.mjs";
 import { realPath, addPhase, createPlan, listPlans, locate, PlanError, readPlan, refresh, resolveCurrent, setChecks, updatePlan, usePlan, validatePlan, workspaceRoot } from "../plans/plans.mjs";
 
 const USAGE = `usage: mk plan <command>
@@ -17,7 +18,9 @@ const USAGE = `usage: mk plan <command>
   update [<plan>] [--status s] [--feature ID] [--linked-pr N] [--issue N] [--branch b]
   use <plan>                                    set the current plan for this worktree
   resolve [--json]                              the current plan: pointer, else the one active plan on this branch
-  validate [<plan>]                             file and phase invariants
+  validate [<plan>]                             file and phase invariants, and the plan items when they are enforced
+  items [--markdown | --json]                   the plan items from max-kit.config.json (plan.items, or the defaults)
+  items --check (--file f | --stdin)            check that a plan text answers every item ("none" counts)
   close [<plan>] | archive [<plan>]             set state closed or archived in plan.md (files are never moved)
 
 <plan> is a plan folder, its name, or a unique part of it; omitted means the current plan.
@@ -38,13 +41,26 @@ function featureState(id) {
   return f ? f.data.state : "missing";
 }
 
+function planSettings() {
+  const root = findRoot();
+  return root ? loadConfig(root).plan : null;
+}
+
+async function readStdin() {
+  let data = "";
+  process.stdin.setEncoding("utf8");
+  for await (const c of process.stdin) data += c;
+  return data;
+}
+
 async function main(argv) {
   const [cmd, ...rest] = argv;
-  const o = parseArgs(rest, { flags: ["json", "all"], options: ["title", "slug", "feature", "status", "linked-pr", "issue", "branch", "item"], multi: ["phase"] });
+  const o = parseArgs(rest, { flags: ["json", "all", "markdown", "check", "stdin"], options: ["title", "slug", "feature", "status", "linked-pr", "issue", "branch", "item", "file"], multi: ["phase"] });
   const json = o.flags.json;
   switch (cmd) {
     case "create": {
-      const plan = createPlan({ title: o.options.title, slug: o.options.slug, phases: o.options.phase, feature: o.options.feature });
+      const settings = planSettings();
+      const plan = createPlan({ title: o.options.title, slug: o.options.slug, phases: o.options.phase, feature: o.options.feature, items: settings?.enforced ? settings.items : null });
       usePlan(plan.dir);
       console.log(json ? JSON.stringify({ dir: plan.dir, phases: plan.phases.map((p) => p.file) }, null, 2) : `created ${rel(plan.dir)} with ${plan.phases.length} phase(s); it is now the current plan`);
       return 0;
@@ -101,10 +117,25 @@ async function main(argv) {
     }
     case "validate": {
       const dir = locate(o._[0]);
-      const problems = validatePlan(dir);
+      const settings = planSettings();
+      const problems = validatePlan(dir, { items: settings?.enforced ? settings.items : null });
       for (const p of problems) console.error(`  error: ${p}`);
       console.log(`${path.basename(dir)}: ${problems.length ? `${problems.length} problem(s)` : "valid"}`);
       return problems.length ? 1 : 0;
+    }
+    case "items": {
+      const items = planSettings()?.items || DEFAULT_ITEMS;
+      if (o.flags.check) {
+        if (!o.flags.stdin && !o.options.file) throw new PlanError("usage: mk plan items --check (--file <path> | --stdin)");
+        const text = o.flags.stdin ? await readStdin() : fs.readFileSync(o.options.file, "utf8");
+        const problems = checkItems(text, items);
+        for (const p of problems) console.error(`  error: ${p}`);
+        console.log(problems.length ? `${problems.length} of ${items.length} item(s) not answered` : `all ${items.length} plan items answered`);
+        return problems.length ? 1 : 0;
+      }
+      if (json) console.log(JSON.stringify(items, null, 2));
+      else console.log(o.flags.markdown ? itemsTemplate(items) : itemsInstruction(items));
+      return 0;
     }
     case "close":
     case "archive": {

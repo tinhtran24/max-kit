@@ -1,10 +1,11 @@
 export const COMMANDS = {
-  init: ["./init.mjs", "Create a knowledgebase: init [dir] --project <name> --id-prefix <ABC> [--profile <id>] [--detect]"],
+  init: ["./init.mjs", "Create a knowledgebase: init [dir] --project <name> --id-prefix <ABC> [--profile <id>] [--detect] [--plan-first]"],
   detect: ["./detect.mjs", "Detect stack, test command, migration generator and container per repo: detect [--write]"],
   sync: ["./sync.mjs", "Render runtime files from the knowledgebase: sync [--target a,b] [--dry-run] [--check]"],
   hook: ["./hook.mjs", "Hook entry point for agent runtimes: hook <event> --runtime <id>"],
   check: ["./check.mjs", "Quality gate: harness lint, index, log, links, boot budget, sync"],
-  new: ["./new.mjs", "new feature <ID> \"<title>\" <area> [trigger] | new run <ID[,ID]> <slug> [--repo <id>]"],
+  new: ["./new.mjs", "new feature <ID> \"<title>\" <area> [trigger] | new run <ID[,ID]> <slug> [--repo <id>] [--level <level>]"],
+  evidence: ["./evidence.mjs", "Add one evidence line to a feature: evidence add <ID> (--pr <url> | --run <file> | --url <url>)"],
   verify: ["./verify.mjs", "Run a feature's verification commands and record the evidence: verify <ID> [--repo <id>] [--tier high|low] [--allow-risky] [--dry-run]"],
   log: ["./log.mjs", "Append to this month's log: log <kind> \"<title>\" [note ...]"],
   index: ["./index-cmd.mjs", "Regenerate knowledge/harness/features-index.md: index [--check]"],
@@ -22,13 +23,14 @@ export const COMMANDS = {
   secrets: ["./secrets.mjs", "Encrypted local vault: set, get, search, run --env VAR=REF, approve, audit (mk secrets help)"],
   skills: ["./skills.mjs", "Skills and packs: skills lint | skills list"],
   checks: ["./checks.mjs", "Edit checks from checks.onEdit (also run by the post-tool hook): checks list | checks run <file...> [--json]"],
+  docs: ["./docs.mjs", "Docs gate: line budgets, ADR and link-table ids, relative links, routing tables: docs check [<id>] [--json]"],
   install: ["./install.mjs", "Register the kit with a runtime: install <runtime> [--source <path|owner/repo>]"]
 };
 
 export const COMMAND_NAMES = Object.keys(COMMANDS);
 
 export const SUBCOMMANDS = {
-  plan: ["create", "add-phase", "list", "search", "show", "status", "check", "uncheck", "update", "use", "resolve", "validate", "close", "archive", "help"],
+  plan: ["create", "add-phase", "list", "search", "show", "status", "check", "uncheck", "update", "use", "resolve", "validate", "items", "close", "archive", "help"],
   "pr-body": ["check"],
   improve: ["status", "events", "nudge", "clear"],
   journal: ["create", "list", "show", "validate"],
@@ -37,5 +39,7 @@ export const SUBCOMMANDS = {
   skills: ["lint", "list"],
   adapters: ["list", "show"],
   new: ["feature", "run"],
-  checks: ["list", "run"]
+  checks: ["list", "run"],
+  docs: ["check"],
+  evidence: ["add"]
 };

@@ -47,5 +47,16 @@
       }
     ]
   },
+  "docs": {
+    "id": "kit",
+    "include": [
+      "README.md",
+      "docs/**/*.md",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "budgets": {
+      "README.md": 200
+    }
+  },
   "kitVersion": "0.1.0"
 }

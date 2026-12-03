@@ -8,10 +8,11 @@ import { bootCheck } from "../core/harness/boot.mjs";
 import { checkFreshness } from "../core/harness/freshness.mjs";
 import { printResult } from "../core/util.mjs";
 import { syncKnowledgebase } from "./sync.mjs";
+import { checkAllDocs } from "../core/docs-check.mjs";
 
 export async function checkKnowledgebase(cfg) {
   const kitOnly = cfg.root === KIT_ROOT ? [lintSkills()] : [];
-  return [...kitOnly, lintHarness(cfg), checkFreshness(cfg), writeIndex(cfg, { check: true }), rollup(cfg, { check: true }), lintLinks(cfg), bootCheck(cfg), await syncKnowledgebase(cfg, { check: true })];
+  return [...kitOnly, lintHarness(cfg), checkFreshness(cfg), writeIndex(cfg, { check: true }), rollup(cfg, { check: true }), lintLinks(cfg), bootCheck(cfg), ...checkAllDocs(cfg), await syncKnowledgebase(cfg, { check: true })];
 }
 
 export default async function check() {

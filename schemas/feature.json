@@ -38,6 +38,14 @@
         "high"
       ]
     },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      },
+      "description": "Capability tags; tags listed in harness.smoke.tags require a passed run at a smoke level before passing"
+    },
     "state": {
       "enum": [
         "draft",

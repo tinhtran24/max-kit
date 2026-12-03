@@ -41,6 +41,13 @@ function pruneRendered(cfg, files, { check, dryRun, r }) {
   }
 }
 
+export function mergeJson(base, add) {
+  if (!add || typeof add !== "object" || Array.isArray(add)) return add;
+  const out = base && typeof base === "object" && !Array.isArray(base) ? { ...base } : {};
+  for (const [k, v] of Object.entries(add)) out[k] = mergeJson(out[k], v);
+  return out;
+}
+
 export async function syncKnowledgebase(cfg, { check = false, dryRun = false, only } = {}) {
   const r = result(check ? "generated files" : "sync");
   const { adapters, problems } = await loadAdapters(cfg);
@@ -57,9 +64,18 @@ export async function syncKnowledgebase(cfg, { check = false, dryRun = false, on
   const { files, errors } = renderTargets(model, targets);
   r.errors.push(...errors);
   pruneRendered(cfg, files, { check, dryRun, r });
-  for (const f of files) {
-    const abs = path.join(cfg.root, f.path);
+  for (const f0 of files) {
+    const abs = path.join(cfg.root, f0.path);
     const current = fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : null;
+    let f = f0;
+    if (f0.json) {
+      try {
+        f = { ...f0, content: `${JSON.stringify(mergeJson(current ? JSON.parse(current) : {}, f0.json), null, 2)}\n` };
+      } catch (e) {
+        r.errors.push(`${f0.path}: not valid JSON (${e.message}); fix it so max-kit can merge its keys`);
+        continue;
+      }
+    }
     if (sameText(current, f.content)) continue;
     if (check) r.errors.push(`${f.path} is out of date; run npm run sync`);
     else if (dryRun) r.notes.push(`would write ${f.path} (${f.owner})`);

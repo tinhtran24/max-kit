@@ -1,3 +1,4 @@
+import { checkItems, itemsTemplate } from "./items.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -108,7 +109,7 @@ function phaseTemplate(n, title) {
   );
 }
 
-export function createPlan({ title, slug, phases = [], feature = "", cwd = process.cwd() }) {
+export function createPlan({ title, slug, phases = [], feature = "", items = null, cwd = process.cwd() }) {
   if (!title) throw new PlanError("a plan needs --title");
   const dir = path.join(plansDir(cwd), `${stamp()}-${slugify(slug || title)}`);
   if (fs.existsSync(dir)) throw new PlanError(`${dir} already exists`, 4);
@@ -116,7 +117,7 @@ export function createPlan({ title, slug, phases = [], feature = "", cwd = proce
   const meta = { title, status: "pending", state: "active", created: new Date().toISOString().slice(0, 10), branch: git(cwd, ["branch", "--show-current"]) || "", ...(feature ? { feature } : {}) };
   fs.writeFileSync(
     path.join(dir, "plan.md"),
-    join(meta, `\n# ${title}\n\n## Outcome\n\nWhat is true when this plan is done.\n\n## Constraints and non-goals\n\n- \n\n## Acceptance criteria\n\n- [ ] \n`)
+    join(meta, `\n# ${title}\n\n## Outcome\n\nWhat is true when this plan is done.\n\n## Constraints and non-goals\n\n- \n\n## Acceptance criteria\n\n- [ ] \n${items ? `\n${itemsTemplate(items)}` : ""}`)
   );
   phases.forEach((t, i) => fs.writeFileSync(path.join(dir, `phase-${String(i + 1).padStart(2, "0")}-${slugify(t)}.md`), phaseTemplate(i + 1, t)));
   return refresh(dir);
@@ -202,9 +203,10 @@ export function updatePlan(dir, changes) {
   return readPlan(dir);
 }
 
-export function validatePlan(dir) {
+export function validatePlan(dir, { items = null } = {}) {
   const problems = [];
   const plan = readPlan(dir);
+  if (items) problems.push(...checkItems(plan.body, items).map((p) => `plan.md: ${p}`));
   if (!plan.meta.title) problems.push("plan.md: title missing");
   if (plan.meta.status && !PLAN_STATUSES.includes(plan.meta.status)) problems.push(`plan.md: status must be one of ${PLAN_STATUSES.join(", ")}`);
   for (const f of fs.readdirSync(dir).filter((x) => /^phase-/.test(x) && x.endsWith(".md"))) {

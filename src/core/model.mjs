@@ -91,6 +91,7 @@ export function buildModel(cfg) {
     idPrefix: cfg.idPrefix,
     repos: cfg.repos,
     branches: cfg.branches,
+    plan: cfg.plan,
     readOrder: READ_ORDER,
     teamRulesPath: TEAM_RULES,
     teamRules: fs.existsSync(rulesFile) ? fs.readFileSync(rulesFile, "utf8").trim() : "",
