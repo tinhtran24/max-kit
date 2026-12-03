@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../../schemas/feature.json
+id: MK-PLAN-001
+title: "Plan first: plan mode, plan items and their check"
+area: plans
+priority: high
+state: active
+verification_level: contract
+trigger:
+  type: user_request
+  summary: "Phase 10 step 9b of docs/plan.md: agents plan before they edit, and
+    every plan answers the same items."
+behavior: >
+  plan.first (or init --plan-first) merges defaultMode plan into
+  .claude/settings.json without touching other keys, adds a Plan first section
+  with the items to AGENTS.md and repeats the rule at session start. plan.items
+  replaces eight generic defaults. mk plan create adds the item sections,
+  mk plan validate fails on an unanswered item, and mk plan items --check
+  checks any plan text; "none" with a reason counts as an answer.
+scope:
+  in:
+    - src/plans/items.mjs, plan create/validate/items, sync JSON merge, AGENTS.md, Claude settings, boot context
+    - plan section in schemas/config.json; doctor validates it
+  out:
+    - blocking edits in runtimes without a plan mode (the rule is instructions only there)
+    - removing defaultMode when plan.first is turned off (documented as manual)
+acceptance:
+  - id: AC1
+    then: sync merges plan mode into existing Claude settings, keeps other keys, reports invalid JSON without overwriting, and check mode sees no drift
+  - id: AC2
+    then: AGENTS.md and the session context carry the rule only when plan.first is on
+  - id: AC3
+    then: item checks accept headings, bold labels and none; they reject missing items, empty answers, placeholders and answers borrowed from later sections
+  - id: AC4
+    then: mk plan create, validate and items --check enforce the configured items
+watch:
+  - src/plans/items.mjs
+  - src/cli/plan.mjs
+  - src/cli/sync.mjs
+  - src/adapters/agents-md/render.mjs
+verification:
+  mode: automated
+  commands:
+    - run: npm test
+      covers: [ AC1, AC2, AC3, AC4 ]
+  expected_result: "test/plan-first.test.mjs passes with the full suite."
+evidence: []
+unknowns: []
+updated_at: 2026-12-03

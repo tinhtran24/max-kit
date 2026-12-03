@@ -496,6 +496,45 @@
         }
       ]
     },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "first": {
+          "type": "boolean",
+          "description": "Agents plan before editing: Claude sessions open in plan mode, AGENTS.md and the session context state the rule"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "label"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "ask": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "description": "What every plan must answer (default: eight generic items); mk plan validate and mk plan items --check enforce them"
+        }
+      }
+    },
     "boot": {
       "type": "object",
       "properties": {

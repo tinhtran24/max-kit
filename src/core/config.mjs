@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { existingDir, readJson } from "./util.mjs";
 import { normaliseChecks } from "./checks.mjs";
 import { normaliseDocs } from "./docs-check.mjs";
+import { planConfig } from "../plans/items.mjs";
 
 export const CONFIG_FILE = "max-kit.config.json";
 export const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -106,6 +107,7 @@ export function loadConfig(root) {
     },
     checks: normaliseChecks(raw.checks),
     docs: normaliseDocs(raw.docs),
+    plan: { ...planConfig(raw.plan), enforced: raw.plan?.first === true || Array.isArray(raw.plan?.items) },
     boot: {
       maxChars: raw.boot?.maxChars ?? 9000,
       maxInstructionLines: raw.boot?.maxInstructionLines ?? 80,

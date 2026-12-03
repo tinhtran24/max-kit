@@ -1,5 +1,5 @@
 export const COMMANDS = {
-  init: ["./init.mjs", "Create a knowledgebase: init [dir] --project <name> --id-prefix <ABC> [--profile <id>] [--detect]"],
+  init: ["./init.mjs", "Create a knowledgebase: init [dir] --project <name> --id-prefix <ABC> [--profile <id>] [--detect] [--plan-first]"],
   detect: ["./detect.mjs", "Detect stack, test command, migration generator and container per repo: detect [--write]"],
   sync: ["./sync.mjs", "Render runtime files from the knowledgebase: sync [--target a,b] [--dry-run] [--check]"],
   hook: ["./hook.mjs", "Hook entry point for agent runtimes: hook <event> --runtime <id>"],
@@ -29,7 +29,7 @@ export const COMMANDS = {
 export const COMMAND_NAMES = Object.keys(COMMANDS);
 
 export const SUBCOMMANDS = {
-  plan: ["create", "add-phase", "list", "search", "show", "status", "check", "uncheck", "update", "use", "resolve", "validate", "close", "archive", "help"],
+  plan: ["create", "add-phase", "list", "search", "show", "status", "check", "uncheck", "update", "use", "resolve", "validate", "items", "close", "archive", "help"],
   "pr-body": ["check"],
   improve: ["status", "events", "nudge", "clear"],
   journal: ["create", "list", "show", "validate"],
