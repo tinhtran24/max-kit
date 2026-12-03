@@ -30,7 +30,7 @@ documentation from source code.
 2. Ask a focused batch about unresolved vision decisions; skip questions answered by the brief or earlier replies. Preserve any user-requested interview cadence.
 3. After every answer, re-read the affected document and patch the user’s words
    into the existing owning document before processing the next answer.
-4. Keep README.md to vision and record confirmed decisions in the repository-selected owner. Use ADR files only when that is the established convention; never promote tentative opinions to decisions.
+4. Keep README.md to vision and record confirmed decisions in the repository-selected owner. Use ADR files only when that is the established convention (then `mk adr new "<title>" [--supersedes N]` numbers the record, links what it replaces and updates the index); never promote tentative opinions to decisions.
 5. Continue until the user ends the interview. Keep replies concise and in
    plain English.
 

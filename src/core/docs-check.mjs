@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { matchGlob } from "./glob.mjs";
 import { result } from "./util.mjs";
 import { stripFences } from "./skills-lint.mjs";
+import { checkAdrs } from "./adr.mjs";
 
 const TEXT = /\.(md|mdx|txt|rb|js|jsx|mjs|cjs|ts|tsx|py|go|php|java|kt|rs|ya?ml|json|toml|sh|html|css)$/i;
 const SKIP_DIRS = new Set(["node_modules", ".git", ".max-kit", "vendor", "dist", "build", "coverage", "tmp"]);
@@ -18,7 +19,7 @@ export function normaliseDocs(raw) {
     include: list(d.include).length ? list(d.include) : ["**/*.md"],
     exclude: list(d.exclude),
     budgets: d.budgets || {},
-    adr: d.adr ? { dir: d.adr.dir || "docs/adr", pattern: d.adr.pattern || "ADR-(\\d{4})" } : null,
+    adr: d.adr ? { dir: d.adr.dir || "docs/adr", pattern: d.adr.pattern || "ADR-(\\d{4})", index: d.adr.index ?? "README.md" } : null,
     links: d.links ? { file: d.links.file, prefix: d.links.prefix || "WIKI", forbidPaths: list(d.links.forbidPaths), scan: list(d.links.scan).length ? list(d.links.scan) : ["**/*"] } : null,
     relativeLinks: d.relativeLinks !== false,
     routing: list(d.routing)
@@ -129,6 +130,9 @@ export function checkDocs(cfg, spec) {
       for (const f of docs) {
         for (const m of plain(text(f)).matchAll(re)) if (!ids.has(m[1])) r.errors.push(`${f}: ${m[0]} does not exist in ${spec.adr.dir}`);
       }
+      const adr = checkAdrs(dir, { index: spec.adr.index });
+      r.errors.push(...adr.errors.map((e) => `${spec.adr.dir}/${e}`));
+      r.warnings.push(...adr.warnings.map((w) => `${spec.adr.dir}: ${w}`));
       r.notes.push(`${ids.size} ADR(s) in ${spec.adr.dir}`);
     }
   }
