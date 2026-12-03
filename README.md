@@ -68,6 +68,8 @@ Run inside a knowledgebase (`npm run <script>` wraps each one).
 | `mk lang check [files] [--commits <range>] [--message-file f] [--id x]` | Reject forbidden scripts (for example Vietnamese in an English-only repo) in files, a commit range or a message |
 | `mk githooks install [--id x]` / `githooks status` | `.githooks/commit-msg` running `mk lang check`, and `core.hooksPath` for this checkout |
 | `mk layers init <repo> [--areas a,b]` / `layers check [<repo>]`; `mk skills lint --local [<repo>]` | Layered agent instructions in an app repo and its own skills |
+| `mk gates run [--config f] [--base <ref>]` | Run every configured gate (docs, ADRs, layers, language in files and commits) |
+| `mk ci emit <repo-id \| kb> --provider github\|bitbucket [--ref r] [--write]` | CI step for the gates; `--write` puts the repo's `.max-kit/gates.json` (and a GitHub workflow) in place |
 | `mk docs check [<id>]` | Docs gate for app repos: line budgets, ADR and link-table ids, relative links, routing tables; `mk check` runs it too |
 | `mk skills lint` / `skills list` | Check skill packs; list packs |
 | `max-kit adapters list` / `adapters show <id>` | Runtimes the kit can render for |

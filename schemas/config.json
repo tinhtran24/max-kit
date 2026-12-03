@@ -419,6 +419,10 @@
                   }
                 }
               ]
+            },
+            "layers": {
+              "type": "boolean",
+              "description": "Also run mk layers check on this root in mk gates run"
             }
           }
         },
@@ -536,6 +540,10 @@
                     }
                   }
                 ]
+              },
+              "layers": {
+                "type": "boolean",
+                "description": "Also run mk layers check on this root in mk gates run"
               }
             }
           }

@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=../../../schemas/feature.json
+id: MK-CI-001
+title: "Gates in CI: gates run and ci emit"
+area: delivery
+priority: high
+state: passing
+verification_level: contract
+trigger:
+  type: user_request
+  summary: "Phase 10 step 9i of docs/plan.md: the same gates the agent meets while
+    editing also block merges in CI, for GitHub and Bitbucket."
+behavior: >
+  mk gates run runs every configured docs entry (with ADRs, and layers when set)
+  and language entry (files, and commit messages since --base), from the
+  knowledgebase config or from a repo's .max-kit/gates.json. mk ci emit writes
+  that file from the repo's entries and prints or writes a GitHub workflow or a
+  Bitbucket step that installs max-kit at a pinned ref and runs the gates with
+  full history; it never edits a bitbucket-pipelines.yml and keeps an existing
+  workflow unless forced.
+scope:
+  in:
+    - src/core/gates.mjs, src/cli/gates.mjs, src/cli/ci.mjs, docs.layers
+  out:
+    - branch protection settings (documented; set on the host)
+    - a live CI run on GitHub or Bitbucket with the emitted step
+acceptance:
+  - id: AC1
+    then: a repo's gates file holds only its own entries with repo-relative roots,
+      and the gates run from the repo alone
+  - id: AC2
+    then: a commit message in a forbidden script since the base fails, and an
+      unknown base is reported, not skipped
+  - id: AC3
+    then: the emitted GitHub workflow and Bitbucket step parse as YAML and run the
+      gates with full history; bitbucket-pipelines.yml is never written and an
+      existing workflow is kept
+  - id: AC4
+    then: gates run in a knowledgebase covers every entry, adds layers when asked,
+      and reports bad gates files
+watch:
+  - src/core/gates.mjs
+  - src/cli/gates.mjs
+verification:
+  mode: automated
+  commands:
+    - run: npm test
+      covers: [ AC1, AC2, AC3, AC4 ]
+  expected_result: "test/ci-gates.test.mjs passes with the full suite."
+evidence:
+  - harness/runs/2026-12-03-verify-mk-ci-001.md
+  - harness/runs/2026-12-03-verify-mk-ci-001-2.md
+unknowns: []
+updated_at: 2026-12-03
+last_verified_at: 2026-12-03
