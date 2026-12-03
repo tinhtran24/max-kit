@@ -158,3 +158,23 @@ test("rename-skill moves the folder and rewrites references, slash commands and 
   );
   assert.throws(() => renameSkill("mk-user", "mk-short", { packs: root }), /already exists/);
 });
+
+test("orchestrate is ported, nothing is planned, and no skill points at the removed engine", () => {
+  const files = [];
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(md|json|ya?ml)$/.test(e.name)) files.push(p);
+    }
+  };
+  walk(path.join(KIT, "packs"));
+  for (const f of files.filter((x) => x.endsWith("pack.json"))) {
+    const m = JSON.parse(fs.readFileSync(f, "utf8"));
+    assert.deepEqual(m.planned || [], [], f);
+  }
+  assert.ok(fs.existsSync(path.join(KIT, "packs/orchestration/skills/mk-orchestrate/SKILL.md")));
+  const gone = /runtime-matrix\.md|model-routing\.md|session-routing\.md|dispatch-runtime-catalog|dispatch-job-spec-template|herdr|`mk orchestrate`|--cross-runtime/;
+  const hits = files.filter((f) => gone.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(KIT, f));
+  assert.deepEqual(hits, []);
+});

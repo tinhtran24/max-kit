@@ -92,7 +92,7 @@ Skills CLI flow.
 | Pressure-test a plan, design, or idea through an interview | `/mk-advise` |
 | Draft a self-contained brief for a researcher | `/mk-research-prompt` |
 | Preserve conversation state for a fresh agent | `/mk-handoff` |
-| Hand the captured state to a selected coding runtime via orchestrate | `/mk-handoff --dispatch --agent <id>` |
+| Hand the captured state to a fresh subagent, or to another tool with a ready command | `/mk-handoff --dispatch --agent <id>` |
 | Extract user decisions into a README, ADR, or structured document | `/mk-interview-docs` |
 | Create local context files for a subfolder | `/mk-folder-context` |
 | Prepare / preflight a long-running goal with an outcome lock | `/mk-goal-warmup` |

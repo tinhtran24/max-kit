@@ -61,8 +61,8 @@ Review the final diff before merging.
 - Before multi-hour or high-dependency goals, prefer engineer-kit
   `mk-goal-warmup` to lock an outcome contract and preflight blockers; it does
   not start `/goal` for you.
-- Use mk-loop, available in the engineer kit, for local metric-driven iteration.
-- Use mk-orchestrate, available in the engineer kit, for dispatch across
-  multiple coding-agent CLIs.
+- Use mk-loop (continuity pack) for local metric-driven iteration.
+- Use mk-orchestrate (orchestration pack) to split a goal into parallel
+  subagent jobs with an arbiter; it does not start other coding-agent CLIs.
 - Do not claim undocumented versions, authentication restrictions, or internal
   lifecycle states. Treat the official documentation as the source of truth.

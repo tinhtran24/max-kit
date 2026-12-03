@@ -48,7 +48,7 @@ The brief must:
 
 - Do not manufacture facts or include secrets, private URLs, credentials, or
   personal data in a brief.
-- Use mk-research, available in the engineer kit, or another research runner to
+- Use mk-research (workflow pack) or another research runner to
   execute the completed brief.
 - Keep the brief focused on evidence and a decision, not marketing
   copy or a speculative solution.

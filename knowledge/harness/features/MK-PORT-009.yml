@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../../schemas/feature.json
 id: MK-PORT-009
-title: "Migration batch 8: orchestration pack and dogfood (orchestrate deferred)"
+title: "Migration batch 8: orchestration pack, dogfood and orchestrate"
 area: packs
 priority: medium
 state: active
@@ -12,8 +12,11 @@ behavior: >
   Orchestration ships team, find-skills, project-management, help, coding-level,
   plans-kanban, a new router and skill-creator (local authoring, pack layout, no
   publishing lanes); continuity gains dogfood with mk improve evidence and a
-  contributor lane that finds the max-kit checkout. orchestrate is deferred with
-  its reason recorded.
+  contributor lane that finds the max-kit checkout. orchestrate is rewritten
+  around the runtime's own subagents (owner decision 2026-12-03): a job graph
+  with file ownership, worktrees for writers, a fresh-context arbiter and a
+  run directory, no engine and no launching of other runtimes; handoff dispatch
+  uses it or hands off to the user with a ready command.
 acceptance:
   - id: AC1
     then: skills lint passes with every source-name form forbidden (prefix, snake,
@@ -24,6 +27,9 @@ acceptance:
   - id: AC3
     then: an enabled orchestration pack renders and the coding level reaches the
       session context
+  - id: AC4
+    then: mk-orchestrate is listed with nothing planned, and no ported skill points
+      at the removed engine, cross-runtime catalog or multiplexer route
 watch:
   - packs/orchestration/
   - packs/continuity/skills/mk-dogfood/
@@ -34,11 +40,9 @@ verification:
     - run: npm test
     - run: npm run check
       covers: [ AC1 ]
-  covers: [ AC2, AC3 ]
+  covers: [ AC2, AC3, AC4 ]
   expected_result: "All tests pass; check passed with forbidden patterns active."
 evidence:
   - harness/runs/2026-11-27-verify-mk-port-009.md
-unknowns:
-  - "mk-orchestrate: build an mk orchestrate engine or rewrite around runtime
-    subagents (owner decision)"
+unknowns: []
 updated_at: 2026-11-27

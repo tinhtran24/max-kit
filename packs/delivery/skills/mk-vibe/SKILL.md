@@ -76,11 +76,9 @@ overlapping writes clobber each other: name one owner for shared schemas,
 exports or configs, and fix interfaces before fanning out. The controller runs
 whole-worktree validation, staging and commit.
 
-When the runtime cannot start a fresh-context subagent for review, use an
-installed herdr-core (`hc`) session instead if it qualifies per the
-mk-orchestrate herdr-core route reference: same runtime, its
-own read-only worktree, no write or destructive authority. Report its findings
-as harness-attested. Without a qualifying `hc` route, nothing changes.
+When the runtime cannot start a fresh-context subagent for review, the
+controller reviews its own diff against the plan and says in the report that the
+review was not independent.
 
 ## Advisory supervision (`--advice`)
 

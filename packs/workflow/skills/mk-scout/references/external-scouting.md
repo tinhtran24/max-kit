@@ -8,12 +8,10 @@ the runtime-native search capabilities are insufficient.
 ```text
 Native/local search sufficient  -> use search_files, read_file, rg, wc, sed
 External probe permitted        -> use OpenCode for bounded read-only scopes
-Antigravity requested           -> route through mk-orchestrate
 ```
 
-Ordinary scouting must not invoke Antigravity directly. The `mk-orchestrate`
-skill owns its version, authentication, safety, and first-class verification
-gates. Use that skill when the user explicitly requests Antigravity.
+Other external agents are not started from scouting. When the user wants one,
+write the scouting brief and give them the command to run it themselves.
 
 ## OpenCode CLI
 

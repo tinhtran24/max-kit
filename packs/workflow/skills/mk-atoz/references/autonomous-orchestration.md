@@ -15,9 +15,8 @@ only the piece they were given.
   whole conversation.
 - Code-writing pieces get their own worktree and branch. Read-only pieces
   (scouting, research, audits) may share the checkout.
-- Prefer the runtime's native session or subagent facility; fall back to
-  `mk-orchestrate` for cross-runtime work, and to sequential work in the
-  orchestrator only when neither exists.
+- Use the runtime's own subagent facility through `mk-orchestrate`; fall back
+  to sequential work in the orchestrator only when the runtime has none.
 
 ## Quota and model routing
 

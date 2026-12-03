@@ -7,6 +7,7 @@
     "mk-coding-level",
     "mk-find-skills",
     "mk-help",
+    "mk-orchestrate",
     "mk-plans-kanban",
     "mk-project-management",
     "mk-router",
@@ -16,13 +17,8 @@
   "agents": [
     "mk-project-manager"
   ],
-  "planned": [
-    "mk-orchestrate"
-  ],
+  "planned": [],
   "plannedAgents": [],
-  "deferred": {
-    "mk-orchestrate": "its source is driven by a session engine max-kit does not have; needs a decision: build an mk orchestrate engine or rewrite around runtime subagents"
-  },
   "maxSkillKb": {
     "mk-skill-creator": 600
   }

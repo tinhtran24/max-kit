@@ -33,14 +33,8 @@ limits, shortcuts, environment settings, or storage paths in this skill.
 
 If a required capability is absent or fails, stop and report the observed
 error. Do not silently substitute ordinary subagents: `/mk-team` either uses a
-live team surface or aborts. One exception: when Agent Teams are unavailable
-and an installed herdr-core (`hc`) route qualifies per the mk-orchestrate
-herdr-core route reference, run each teammate as an `hc`
-session in its own worktree. `hc` provides sessions, direct messages, state
-inspection and shutdown only; the lead keeps the shared task list, dependencies
-and ownership in its own run directory. Abort when the template needs plan
-approval or another capability the route lacks. Report teammate checks as
-harness-attested. Without a qualifying `hc` route, abort as before.
+live team surface or aborts. When the work does not need teammates to message
+each other, suggest `/mk-orchestrate`, which runs briefed jobs as subagents.
 
 ## Usage
 
