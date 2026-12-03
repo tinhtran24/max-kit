@@ -17,7 +17,8 @@ export const COMMANDS = {
   improve: ["./improve.mjs", "Content-free skill and guard events: status, events, nudge, clear"],
   journal: ["./journal.mjs", "Session journals in plans/journals: create, list, show, validate"],
   handoff: ["./handoff.mjs", "Live state for a continuation note: branch, changes, current plan, active features [--json]"],
-  lang: ["./lang.mjs", "Writing language for human-facing prose (MAX_KIT_LANGUAGE, prefs locale.responseLanguage) [--json]"],
+  lang: ["./lang.mjs", "Writing language (MAX_KIT_LANGUAGE, prefs locale.responseLanguage) [--json] | lang check [files] [--commits <range>] [--message-file f] [--id x]"],
+  githooks: ["./githooks.mjs", "Git hooks for a repo: githooks install [--id x] [--force] | githooks status"],
   "pr-body": ["./pr-body.mjs", "PR body: pr-body check [--loose] [--filled] [--file f] | pr-body from-plan [<plan>] [--feature ID] [--out f]"],
   plan: ["./plan.mjs", "Implementation plans as files: create, show, check, update, resolve, validate (mk plan help)"],
   prefs: ["./prefs.mjs", "Preferences: resolve, get, set, unset [--scope project|user]"],
@@ -43,5 +44,7 @@ export const SUBCOMMANDS = {
   checks: ["list", "run"],
   docs: ["check"],
   evidence: ["add"],
-  adr: ["new", "supersede", "list", "check"]
+  adr: ["new", "supersede", "list", "check"],
+  lang: ["check"],
+  githooks: ["install", "status"]
 };

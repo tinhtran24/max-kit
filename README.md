@@ -65,6 +65,8 @@ Run inside a knowledgebase (`npm run <script>` wraps each one).
 | `mk evidence add <ID> (--pr <url> \| --run <file> \| --url <url>)` | Add one evidence line to a feature; a PR is recorded with its merge and CI state |
 | `mk pr-body from-plan [<plan>] [--out f]` / `pr-body check [--filled]` | Build the PR body from the plan and the feature's evidence; check its sections (and that they are filled) |
 | `mk adr new "<title>" [--supersedes N] [--partly]` / `adr supersede` / `adr list` / `adr check` | Architecture decision records: numbering, template, index, supersede links both ways |
+| `mk lang check [files] [--commits <range>] [--message-file f] [--id x]` | Reject forbidden scripts (for example Vietnamese in an English-only repo) in files, a commit range or a message |
+| `mk githooks install [--id x]` / `githooks status` | `.githooks/commit-msg` running `mk lang check`, and `core.hooksPath` for this checkout |
 | `mk docs check [<id>]` | Docs gate for app repos: line budgets, ADR and link-table ids, relative links, routing tables; `mk check` runs it too |
 | `mk skills lint` / `skills list` | Check skill packs; list packs |
 | `max-kit adapters list` / `adapters show <id>` | Runtimes the kit can render for |
@@ -108,78 +110,7 @@ App checkouts live inside the knowledgebase folder (listed in `.gitignore` and i
 }
 ```
 
-### Edit checks
-
-After every agent edit (Claude `Edit`/`Write`/`MultiEdit`/`NotebookEdit`, Codex `apply_patch`), the post-tool hook runs each check whose `glob` matches the edited file. `glob`, `exclude` and the file are relative to the check's `cwd`, which is relative to the knowledgebase root. `run` is an argv array (no shell) or a shell string; `{file}` is the absolute path and `{rel}` the path relative to `cwd` (also in `MK_FILE` and `MK_REL`).
-
-- A failing check sends its redacted output back to the agent as a block, so the agent fixes the file before it does anything else.
-- A check that cannot start, times out (`timeoutSec`, default 60) or runs past the edit's budget (`budgetSec`, default 240) adds a warning instead: the file is not verified, but nothing is blocked.
-- `mk checks run <file...>` runs the same checks by hand or from a git hook. Turn the guard off with `"guards": { "disabled": ["checks"] }`.
-- Keep each check to one file and a few seconds. Whole-project suites belong in `mk verify` and CI.
-
-### Verification gates
-
-```json
-"harness": {
-  "smoke": { "tags": ["ui", "auth", "permissions", "integration", "data-migration", "money"], "levels": ["endpoint", "golden_path", "e2e", "manual"] },
-  "passingRequires": ["pr-merged", "ci-green"]
-}
-```
-
-- Features carry `tags`. A feature with a tag in `smoke.tags` becomes `passing` only with a passed run at one of `smoke.levels` (default: endpoint, golden_path, e2e, manual). `mk verify` records the feature's `verification_level` in each run; `mk new run <ID> <slug> --level e2e` records a manual smoke run.
-- `passingRequires` holds the feature at `active` until its evidence has a merged pull request (`pr-merged`) with green CI (`ci-green`). `mk evidence add <ID> --pr <url>` reads both with `gh` and writes a small run file; for other hosts pass `--merged yes|no --ci green|failing|pending|none` after checking.
-- `mk evidence add` promotes the feature once every gate is met and it has a clean passed verification run; `mk check` fails a `passing` feature that skipped a gate.
-
-### Plan first
-
-`"plan": { "first": true }` (or `max-kit init --plan-first`) makes agents plan before they edit:
-
-- `sync` merges `"permissions": { "defaultMode": "plan" }` into `.claude/settings.json`, keeping every other key, so Claude Code sessions open read-only until a person approves the plan. Turning the option off later leaves that key; remove it by hand.
-- `AGENTS.md` gets a "Plan first" section with the items (runtimes without a plan mode follow it), and the session-start context repeats the rule.
-- `plan.items` replaces the eight default items (task and sources, scope, data changes, where the logic lives, interfaces and permissions, rules and risks, verification, docs impact and open questions). Each item is a label or `{ "label", "ask" }`.
-- `mk plan create` adds a `## Plan items` section; `mk plan validate` fails until every item is answered ("none" and the reason counts). `mk plan items --check --stdin` checks a plan written in chat or a PR body.
-
-### PR body from the plan
-
-`mk pr-body from-plan` turns the approved plan into the PR description: one `##` section per entry in `prBody.sections`, each filled from the plan (`outcome`, `plan-items`, `item:<id>`, `phases`, `decisions`, `questions`, `issues`) and the feature's evidence (`verification`). A section with nothing to fill it gets a `<!-- fill in -->` marker; `mk pr-body check --filled` fails until those are written. Without `prBody`, the default contract applies (summary, delegation, decisions, deviations, evidence, checklist, human actions, plus Linked Issues and Ship Mode).
-
-```json
-"prBody": {
-  "sections": [
-    { "title": "Plan", "from": "plan-items" },
-    { "title": "Verification", "from": "verification" },
-    { "title": "Docs impact", "from": "item:impact" },
-    { "title": "Decisions / for the reviewer", "from": "decisions" }
-  ]
-}
-```
-
-Hosts that cannot read a PR template from a file (set it as the repository's default description instead) can paste the output directly.
-
-### Docs gate
-
-`docs` (one entry, or a list with one entry per repo) keeps layered agent instructions honest. `mk docs check` and `mk check` run it:
-
-```json
-"docs": {
-  "id": "api",
-  "root": "api",
-  "budgets": { "CLAUDE.md": 150, "*/CLAUDE.md": 200, ".claude/skills/*/SKILL.md": 150 },
-  "adr": { "dir": "docs/adr" },
-  "links": { "file": "docs/kb-links.md", "prefix": "KB", "forbidPaths": ["knowledge/(business|harness)/"] },
-  "routing": "CLAUDE.md"
-}
-```
-
-- `budgets`: maximum lines per file; an exact name wins over a glob.
-- `adr`: every `ADR-NNNN` outside code spans names a file in `dir` (`pattern` changes the form), and the records pass `mk adr check`: `NNNN-short-title.md` names, a `# ADR-NNNN: Title` heading, a Status starting with Proposed, Accepted, Rejected, Deprecated or Superseded, a `YYYY-MM-DD` Date, "superseded by" and "Supersedes:" naming each other, and an index (`adr.index`, default `README.md`) that lists every record in order.
-- `links`: every `KB:<id>` is a row of the link table, and no other text file holds a path matching `forbidPaths`, so moving the knowledgebase means editing one file.
-- `relativeLinks` (default on): local Markdown links resolve.
-- `routing`: in these files' tables, every path in backticks exists (placeholders with `...`, `<>` or `*` are skipped).
-- Files ignored by git are skipped; `include`/`exclude` choose the Markdown files (default `**/*.md`).
-- For feedback while editing, add `{ "glob": "**/*.md", "run": ["npx", "--no-install", "max-kit", "docs", "check", "api"] }` to `checks.onEdit`.
-
-Full schema: [schemas/config.json](schemas/config.json).
+Repository gates (each off until configured): checks after every agent edit (`checks.onEdit`), verification gates (`harness.smoke`, `harness.passingRequires`), plan first (`plan`), the PR body from the plan (`prBody`), the language of a repository (`language`) and the docs gate (`docs`). Settings and examples: [docs/gates.md](docs/gates.md). Full schema: [schemas/config.json](schemas/config.json).
 
 ## Developing max-kit
 
