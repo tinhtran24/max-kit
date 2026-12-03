@@ -8,7 +8,8 @@ verification_level: contract
 trigger:
   type: user_request
   summary: "Phase 10 step 9c of docs/plan.md: verification tiers, one evidence
-    line per task, passing only after merge and green CI when the team wants it."
+    line per task, passing only after merge and green CI when the team wants
+    it."
 behavior: >
   Features carry tags; a tag listed in harness.smoke.tags needs a passed run at
   a smoke level before passing. Runs record their level. mk evidence add adds
@@ -18,20 +19,26 @@ behavior: >
   fails a passing feature that skipped a gate.
 scope:
   in:
-    - src/core/harness/passing.mjs, src/core/harness/evidence.mjs, src/cli/evidence.mjs
-    - verify, lint, freshness and new run changes; tags in schemas/feature.json; harness gates in schemas/config.json
+    - src/core/harness/passing.mjs, src/core/harness/evidence.mjs,
+      src/cli/evidence.mjs
+    - verify, lint, freshness and new run changes; tags in schemas/feature.json;
+      harness gates in schemas/config.json
   out:
     - running end-to-end suites (teams name them as verification commands)
     - hosts other than GitHub for automatic PR reading (stated by hand)
 acceptance:
   - id: AC1
-    then: a smoke-tagged feature stays active after a contract verify and becomes passing after a smoke-level run is added; an e2e verify satisfies it alone
+    then: a smoke-tagged feature stays active after a contract verify and becomes
+      passing after a smoke-level run is added; an e2e verify satisfies it alone
   - id: AC2
-    then: with pr-merged and ci-green an open PR keeps the feature active and the merged green PR promotes it, read through gh
+    then: with pr-merged and ci-green an open PR keeps the feature active and the
+      merged green PR promotes it, read through gh
   - id: AC3
-    then: without gh the state must be stated; failing CI is a failed run; bad input is refused and lines are not duplicated
+    then: without gh the state must be stated; failing CI is a failed run; bad input
+      is refused and lines are not duplicated
   - id: AC4
-    then: lint fails a passing feature that skipped a gate; freshness ignores PR runs; without gates nothing changes
+    then: lint fails a passing feature that skipped a gate; freshness ignores PR
+      runs; without gates nothing changes
 watch:
   - src/core/harness/passing.mjs
   - src/core/harness/evidence.mjs
