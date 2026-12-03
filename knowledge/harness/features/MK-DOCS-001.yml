@@ -3,7 +3,7 @@ id: MK-DOCS-001
 title: "Docs gate: budgets, ADR and link ids, relative links, routing tables"
 area: docs
 priority: high
-state: active
+state: passing
 verification_level: contract
 trigger:
   type: user_request
@@ -12,8 +12,8 @@ trigger:
 behavior: >
   mk docs check (and mk check) runs each docs entry in its root folder: line
   budgets by exact name or glob, ADR references against the record folder,
-  prefixed link ids against one link table that is the only file allowed to
-  hold knowledgebase paths, local Markdown links, and paths in routing tables.
+  prefixed link ids against one link table that is the only file allowed to hold
+  knowledgebase paths, local Markdown links, and paths in routing tables.
   Git-ignored files are skipped.
 scope:
   in:
@@ -24,11 +24,14 @@ scope:
     - skill names in routing tables (only paths are checked)
 acceptance:
   - id: AC1
-    then: budgets, unknown ADR or link ids, forbidden paths, broken links and missing routing targets each fail with file and line or id
+    then: budgets, unknown ADR or link ids, forbidden paths, broken links and
+      missing routing targets each fail with file and line or id
   - id: AC2
-    then: code spans, fenced blocks, URLs, anchors, placeholders and git-ignored files do not fail
+    then: code spans, fenced blocks, URLs, anchors, placeholders and git-ignored
+      files do not fail
   - id: AC3
-    then: mk docs check and mk check exit 1 on a failure; the kit checks its own README and docs
+    then: mk docs check and mk check exit 1 on a failure; the kit checks its own
+      README and docs
 watch:
   - src/core/docs-check.mjs
   - src/cli/docs.mjs
@@ -39,7 +42,10 @@ verification:
       covers: [ AC1, AC2, AC3 ]
     - run: node bin/max-kit.mjs docs check
       covers: [ AC3 ]
-  expected_result: "test/docs.test.mjs passes with the full suite; the kit's own docs entry passes."
-evidence: []
+  expected_result: "test/docs.test.mjs passes with the full suite; the kit's own
+    docs entry passes."
+evidence:
+  - harness/runs/2026-12-03-verify-mk-docs-001.md
 unknowns: []
 updated_at: 2026-12-03
+last_verified_at: 2026-12-03
