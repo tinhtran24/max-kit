@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../../schemas/feature.json
+id: MK-RECIPES-001
+title: "Gates pack: size limits, house rules and performance budget recipes"
+area: packs
+priority: medium
+state: passing
+verification_level: contract
+trigger:
+  type: user_request
+  summary: "Phase 10 step 9j of docs/plan.md: recipes for the rules that live in a
+    repository's own tooling, for every stack profile."
+behavior: >
+  The gates pack holds mk-size-limits (linter limits for Rails, Node, Python, Go
+  and PHP, tighten-only), mk-house-rules (one grep-able scanner with reasons and
+  narrow exemptions) and mk-perf-budgets (a budget per GET route, index coverage
+  and a seeded perf gate for Rails, Node, Django, Laravel and Go). Each plugs
+  into checks.onEdit, CI and decision records; doctor points at the pack when
+  gates are configured without it.
+scope:
+  in:
+    - packs/gates (pack.json, three skills with stack references), doctor hint,
+      docs/gates.md
+  out:
+    - running the recipes in a real repository (each team applies them)
+acceptance:
+  - id: AC1
+    then: the pack lists its three skills, they pass skills lint with source names
+      forbidden, and they render for claude and codex together with the workflow
+      pack
+  - id: AC2
+    then: each recipe names the edit hook entry, the CI step and the decision record
+      that keep it enforced
+watch:
+  - packs/gates/
+verification:
+  mode: automated
+  commands:
+    - run: npm test
+      covers: [ AC1 ]
+    - run: node bin/max-kit.mjs skills lint
+      covers: [ AC1 ]
+  protocol: "Read each SKILL.md: it states the checks.onEdit entry, the CI step
+    and the decision record."
+  covers: [ AC2 ]
+  expected_result: "test/gate-recipes.test.mjs passes; skills lint passes."
+evidence:
+  - harness/runs/2026-12-03-verify-mk-recipes-001.md
+unknowns: []
+updated_at: 2026-12-03
+last_verified_at: 2026-12-03

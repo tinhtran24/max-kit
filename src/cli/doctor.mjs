@@ -45,6 +45,7 @@ export default async function doctor() {
   for (const p of checkProblems) bad(p);
   if (!checkProblems.length && cfg.checks.onEdit.length) ok(`${cfg.checks.onEdit.length} edit check(s) configured`);
   if (!checkProblems.length && cfg.docs.length) ok(`${cfg.docs.length} docs check(s) configured`);
+  if ((cfg.checks.onEdit.length || cfg.docs.length || cfg.language.length) && !cfg.packs.includes("gates")) info('the gates pack has recipes for size limits, house rules and performance budgets; add "gates" to packs and run sync');
   if (cfg.plan.first) ok(`plan first: ${cfg.plan.items.length} plan item(s)${cfg.targets.includes("claude") ? "; Claude sessions open in plan mode after sync" : ""}`);
 
   for (const r of cfg.repos) fs.existsSync(path.join(root, r.path)) ? ok(`repo ${r.id} at ${r.path}`) : bad(`repo ${r.id}: ${r.path} not found`);
