@@ -61,6 +61,7 @@ Run inside a knowledgebase (`npm run <script>` wraps each one).
 | `max-kit doctor` | Report setup problems |
 | `mk secrets <command>` | Encrypted local vault: `set`/`rotate` from stdin, `search`, `compare`, `import-env`, `run --env VAR=REF -- <program>` with output redaction, user approvals for agents, `audit` (see `mk secrets help`) |
 | `mk checks list` / `checks run <file...>` | The edit checks in `checks.onEdit`; the post-tool hook runs the same checks after every agent edit |
+| `mk docs check [<id>]` | Docs gate for app repos: line budgets, ADR and link-table ids, relative links, routing tables; `mk check` runs it too |
 | `mk skills lint` / `skills list` | Check skill packs; list packs |
 | `max-kit adapters list` / `adapters show <id>` | Runtimes the kit can render for |
 | `max-kit install <runtime>` | Register the kit with a runtime (Claude Code plugin) |
@@ -111,6 +112,29 @@ After every agent edit (Claude `Edit`/`Write`/`MultiEdit`/`NotebookEdit`, Codex 
 - A check that cannot start, times out (`timeoutSec`, default 60) or runs past the edit's budget (`budgetSec`, default 240) adds a warning instead: the file is not verified, but nothing is blocked.
 - `mk checks run <file...>` runs the same checks by hand or from a git hook. Turn the guard off with `"guards": { "disabled": ["checks"] }`.
 - Keep each check to one file and a few seconds. Whole-project suites belong in `mk verify` and CI.
+
+### Docs gate
+
+`docs` (one entry, or a list with one entry per repo) keeps layered agent instructions honest. `mk docs check` and `mk check` run it:
+
+```json
+"docs": {
+  "id": "api",
+  "root": "api",
+  "budgets": { "CLAUDE.md": 150, "*/CLAUDE.md": 200, ".claude/skills/*/SKILL.md": 150 },
+  "adr": { "dir": "docs/adr" },
+  "links": { "file": "docs/kb-links.md", "prefix": "KB", "forbidPaths": ["knowledge/(business|harness)/"] },
+  "routing": "CLAUDE.md"
+}
+```
+
+- `budgets`: maximum lines per file; an exact name wins over a glob.
+- `adr`: every `ADR-NNNN` outside code spans names a file in `dir` (`pattern` changes the form).
+- `links`: every `KB:<id>` is a row of the link table, and no other text file holds a path matching `forbidPaths`, so moving the knowledgebase means editing one file.
+- `relativeLinks` (default on): local Markdown links resolve.
+- `routing`: in these files' tables, every path in backticks exists (placeholders with `...`, `<>` or `*` are skipped).
+- Files ignored by git are skipped; `include`/`exclude` choose the Markdown files (default `**/*.md`).
+- For feedback while editing, add `{ "glob": "**/*.md", "run": ["npx", "--no-install", "max-kit", "docs", "check", "api"] }` to `checks.onEdit`.
 
 Full schema: [schemas/config.json](schemas/config.json).
 

@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { existingDir, readJson } from "./util.mjs";
 import { normaliseChecks } from "./checks.mjs";
+import { normaliseDocs } from "./docs-check.mjs";
 
 export const CONFIG_FILE = "max-kit.config.json";
 export const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -104,6 +105,7 @@ export function loadConfig(root) {
       staleEvidence: raw.harness?.staleEvidence === "error" ? "error" : "warn"
     },
     checks: normaliseChecks(raw.checks),
+    docs: normaliseDocs(raw.docs),
     boot: {
       maxChars: raw.boot?.maxChars ?? 9000,
       maxInstructionLines: raw.boot?.maxInstructionLines ?? 80,

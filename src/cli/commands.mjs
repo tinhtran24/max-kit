@@ -22,6 +22,7 @@ export const COMMANDS = {
   secrets: ["./secrets.mjs", "Encrypted local vault: set, get, search, run --env VAR=REF, approve, audit (mk secrets help)"],
   skills: ["./skills.mjs", "Skills and packs: skills lint | skills list"],
   checks: ["./checks.mjs", "Edit checks from checks.onEdit (also run by the post-tool hook): checks list | checks run <file...> [--json]"],
+  docs: ["./docs.mjs", "Docs gate: line budgets, ADR and link-table ids, relative links, routing tables: docs check [<id>] [--json]"],
   install: ["./install.mjs", "Register the kit with a runtime: install <runtime> [--source <path|owner/repo>]"]
 };
 
@@ -37,5 +38,6 @@ export const SUBCOMMANDS = {
   skills: ["lint", "list"],
   adapters: ["list", "show"],
   new: ["feature", "run"],
-  checks: ["list", "run"]
+  checks: ["list", "run"],
+  docs: ["check"]
 };

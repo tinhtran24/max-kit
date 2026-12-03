@@ -4,6 +4,7 @@ import { CONFIG_FILE, findRoot, kitVersion, loadConfig } from "../core/config.mj
 import { loadAdapters } from "../adapters/registry.mjs";
 import { syncKnowledgebase } from "./sync.mjs";
 import { validateChecks } from "../core/checks.mjs";
+import { validateDocs } from "../core/docs-check.mjs";
 
 export default async function doctor() {
   let problems = 0;
@@ -36,9 +37,10 @@ export default async function doctor() {
   fs.existsSync(path.join(root, ".git")) ? ok("git repository") : bad("not a git repository; run git init");
   fs.existsSync(path.join(root, "node_modules", "yaml")) || fs.existsSync(path.join(root, "node_modules", "max-kit")) ? ok("dependencies installed") : bad("dependencies missing; run npm install");
 
-  const checkProblems = validateChecks(cfg.raw.checks);
+  const checkProblems = [...validateChecks(cfg.raw.checks), ...validateDocs(cfg.raw.docs)];
   for (const p of checkProblems) bad(p);
   if (!checkProblems.length && cfg.checks.onEdit.length) ok(`${cfg.checks.onEdit.length} edit check(s) configured`);
+  if (!checkProblems.length && cfg.docs.length) ok(`${cfg.docs.length} docs check(s) configured`);
 
   for (const r of cfg.repos) fs.existsSync(path.join(root, r.path)) ? ok(`repo ${r.id} at ${r.path}`) : bad(`repo ${r.id}: ${r.path} not found`);
 
