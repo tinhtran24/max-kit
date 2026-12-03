@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../../schemas/feature.json
+id: MK-DOCS-001
+title: "Docs gate: budgets, ADR and link ids, relative links, routing tables"
+area: docs
+priority: high
+state: active
+verification_level: contract
+trigger:
+  type: user_request
+  summary: "Phase 10 step 9e of docs/plan.md: keep layered agent instructions
+    small and their references resolvable in app repositories."
+behavior: >
+  mk docs check (and mk check) runs each docs entry in its root folder: line
+  budgets by exact name or glob, ADR references against the record folder,
+  prefixed link ids against one link table that is the only file allowed to
+  hold knowledgebase paths, local Markdown links, and paths in routing tables.
+  Git-ignored files are skipped.
+scope:
+  in:
+    - src/core/docs-check.mjs, src/cli/docs.mjs
+    - docs section in schemas/config.json; doctor validates it; mk check runs it
+  out:
+    - ADR numbering and index upkeep (step 9f)
+    - skill names in routing tables (only paths are checked)
+acceptance:
+  - id: AC1
+    then: budgets, unknown ADR or link ids, forbidden paths, broken links and missing routing targets each fail with file and line or id
+  - id: AC2
+    then: code spans, fenced blocks, URLs, anchors, placeholders and git-ignored files do not fail
+  - id: AC3
+    then: mk docs check and mk check exit 1 on a failure; the kit checks its own README and docs
+watch:
+  - src/core/docs-check.mjs
+  - src/cli/docs.mjs
+verification:
+  mode: automated
+  commands:
+    - run: npm test
+      covers: [ AC1, AC2, AC3 ]
+    - run: node bin/max-kit.mjs docs check
+      covers: [ AC3 ]
+  expected_result: "test/docs.test.mjs passes with the full suite; the kit's own docs entry passes."
+evidence: []
+unknowns: []
+updated_at: 2026-12-03
