@@ -48,6 +48,7 @@ verification:
   expected_result: "test/ci-gates.test.mjs passes with the full suite."
 evidence:
   - harness/runs/2026-12-03-verify-mk-ci-001.md
+  - harness/runs/2026-12-03-verify-mk-ci-001-2.md
 unknowns: []
 updated_at: 2026-12-03
 last_verified_at: 2026-12-03
