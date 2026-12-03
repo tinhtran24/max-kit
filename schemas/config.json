@@ -178,6 +178,44 @@
             "error"
           ],
           "description": "How check reports passing features whose watched paths changed since the verified commit"
+        },
+        "smoke": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Features with one of these tags need a passed run at one of these levels before they can be passing",
+          "properties": {
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "levels": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "contract",
+                  "structural",
+                  "dry_run",
+                  "boot",
+                  "endpoint",
+                  "golden_path",
+                  "e2e",
+                  "manual"
+                ]
+              }
+            }
+          }
+        },
+        "passingRequires": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "pr-merged",
+              "ci-green"
+            ]
+          },
+          "description": "Extra evidence before passing: a merged pull request, green CI on it (mk evidence add <ID> --pr <url>)"
         }
       }
     },

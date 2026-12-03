@@ -62,6 +62,7 @@ Run inside a knowledgebase (`npm run <script>` wraps each one).
 | `mk secrets <command>` | Encrypted local vault: `set`/`rotate` from stdin, `search`, `compare`, `import-env`, `run --env VAR=REF -- <program>` with output redaction, user approvals for agents, `audit` (see `mk secrets help`) |
 | `mk checks list` / `checks run <file...>` | The edit checks in `checks.onEdit`; the post-tool hook runs the same checks after every agent edit |
 | `mk plan items [--markdown]` / `plan items --check --file f` | The plan items every plan must answer; check a plan text |
+| `mk evidence add <ID> (--pr <url> \| --run <file> \| --url <url>)` | Add one evidence line to a feature; a PR is recorded with its merge and CI state |
 | `mk docs check [<id>]` | Docs gate for app repos: line budgets, ADR and link-table ids, relative links, routing tables; `mk check` runs it too |
 | `mk skills lint` / `skills list` | Check skill packs; list packs |
 | `max-kit adapters list` / `adapters show <id>` | Runtimes the kit can render for |
@@ -113,6 +114,19 @@ After every agent edit (Claude `Edit`/`Write`/`MultiEdit`/`NotebookEdit`, Codex 
 - A check that cannot start, times out (`timeoutSec`, default 60) or runs past the edit's budget (`budgetSec`, default 240) adds a warning instead: the file is not verified, but nothing is blocked.
 - `mk checks run <file...>` runs the same checks by hand or from a git hook. Turn the guard off with `"guards": { "disabled": ["checks"] }`.
 - Keep each check to one file and a few seconds. Whole-project suites belong in `mk verify` and CI.
+
+### Verification gates
+
+```json
+"harness": {
+  "smoke": { "tags": ["ui", "auth", "permissions", "integration", "data-migration", "money"], "levels": ["endpoint", "golden_path", "e2e", "manual"] },
+  "passingRequires": ["pr-merged", "ci-green"]
+}
+```
+
+- Features carry `tags`. A feature with a tag in `smoke.tags` becomes `passing` only with a passed run at one of `smoke.levels` (default: endpoint, golden_path, e2e, manual). `mk verify` records the feature's `verification_level` in each run; `mk new run <ID> <slug> --level e2e` records a manual smoke run.
+- `passingRequires` holds the feature at `active` until its evidence has a merged pull request (`pr-merged`) with green CI (`ci-green`). `mk evidence add <ID> --pr <url>` reads both with `gh` and writes a small run file; for other hosts pass `--merged yes|no --ci green|failing|pending|none` after checking.
+- `mk evidence add` promotes the feature once every gate is met and it has a clean passed verification run; `mk check` fails a `passing` feature that skipped a gate.
 
 ### Plan first
 

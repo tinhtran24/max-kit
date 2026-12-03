@@ -6,6 +6,7 @@ import { branchOf, headOf, isDirty } from "../git.mjs";
 import { redact } from "../redact.mjs";
 import { today } from "../util.mjs";
 import { featuresDir, runsDir } from "./store.mjs";
+import { passingBlockers } from "./passing.mjs";
 
 const TAIL_LINES = 60;
 const DEFAULT_TIMEOUT_S = 600;
@@ -76,6 +77,7 @@ export function runVerify(cfg, id, { repo, tier, allowRisky = false, timeoutSeco
     date,
     result: passed ? "passed" : "failed",
     tier: tier || (feature.priority === "high" ? "high" : "low"),
+    ...(feature.verification_level ? { level: feature.verification_level } : {}),
     repo: primary.repo,
     commit,
     branch: branchOf(primary.cwd),
@@ -129,8 +131,9 @@ ${passed ? "All commands exited 0." : `Failed: ${results.filter((r) => r.exit !=
       evidence.flow = false;
       evidence.add(runRel);
     } else doc.set("evidence", [runRel]);
-    if (feature.unknowns?.length) notes.push(`not marked passing: ${feature.unknowns.length} open unknown(s) in ${id}`);
-    else if (front.dirty) notes.push("not marked passing: the repo has uncommitted changes; commit, then verify again");
+    const blockers = passingBlockers(cfg, { ...feature, evidence: [...(feature.evidence || []), runRel] });
+    if (front.dirty) notes.push("not marked passing: the repo has uncommitted changes; commit, then verify again");
+    else if (blockers.length) for (const b of blockers) notes.push(`not marked passing: ${b}`);
     else {
       doc.set("state", "passing");
       doc.set("last_verified_at", date);

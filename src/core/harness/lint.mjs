@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { kb } from "../config.mjs";
 import { daysSince, result } from "../util.mjs";
 import { loadFeatures, loadRuns, STATES, TRIGGERS, LEVELS, RUN_RESULTS } from "./store.mjs";
+import { passingBlockers } from "./passing.mjs";
 
 function lintAcceptance(at, f, r) {
   const v = f.verification || {};
@@ -58,6 +59,7 @@ export function lintHarness(cfg) {
       if (!f.evidence?.length) r.errors.push(`${at}: passing needs evidence (no evidence means not done)`);
       if (!f.last_verified_at) r.errors.push(`${at}: passing needs last_verified_at`);
       if (f.unknowns?.length) r.errors.push(`${at}: passing must have no open unknowns`);
+      for (const b of passingBlockers(cfg, f).filter((x) => !/open unknown/.test(x))) r.errors.push(`${at}: passing but ${b}`);
       if (f.last_verified_at && daysSince(f.last_verified_at) > cfg.harness.staleVerifiedDays) {
         r.warnings.push(`${at}: passing but last verified ${daysSince(f.last_verified_at)} days ago; re-verify or retire`);
       }
@@ -80,6 +82,7 @@ export function lintHarness(cfg) {
     for (const id of features) if (!ids.has(id)) r.errors.push(`${at}: unknown feature ${id}`);
     if (!RUN_RESULTS.includes(meta.result)) r.errors.push(`${at}: result must be one of ${RUN_RESULTS.join(", ")}`);
     if (meta.date && !name.startsWith(String(meta.date))) r.errors.push(`${at}: date ${meta.date} does not match the file name`);
+    if (meta.level && !LEVELS.includes(meta.level)) r.errors.push(`${at}: level must be one of ${LEVELS.join(", ")}`);
     if (meta.result === "passed" && !meta.commit && !meta.pr) r.warnings.push(`${at}: passed run without commit or pr; stale evidence cannot be detected`);
   }
   r.notes.push(`${ids.size} feature(s)`);

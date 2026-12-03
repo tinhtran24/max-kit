@@ -4,7 +4,8 @@ export const COMMANDS = {
   sync: ["./sync.mjs", "Render runtime files from the knowledgebase: sync [--target a,b] [--dry-run] [--check]"],
   hook: ["./hook.mjs", "Hook entry point for agent runtimes: hook <event> --runtime <id>"],
   check: ["./check.mjs", "Quality gate: harness lint, index, log, links, boot budget, sync"],
-  new: ["./new.mjs", "new feature <ID> \"<title>\" <area> [trigger] | new run <ID[,ID]> <slug> [--repo <id>]"],
+  new: ["./new.mjs", "new feature <ID> \"<title>\" <area> [trigger] | new run <ID[,ID]> <slug> [--repo <id>] [--level <level>]"],
+  evidence: ["./evidence.mjs", "Add one evidence line to a feature: evidence add <ID> (--pr <url> | --run <file> | --url <url>)"],
   verify: ["./verify.mjs", "Run a feature's verification commands and record the evidence: verify <ID> [--repo <id>] [--tier high|low] [--allow-risky] [--dry-run]"],
   log: ["./log.mjs", "Append to this month's log: log <kind> \"<title>\" [note ...]"],
   index: ["./index-cmd.mjs", "Regenerate knowledge/harness/features-index.md: index [--check]"],
@@ -39,5 +40,6 @@ export const SUBCOMMANDS = {
   adapters: ["list", "show"],
   new: ["feature", "run"],
   checks: ["list", "run"],
-  docs: ["check"]
+  docs: ["check"],
+  evidence: ["add"]
 };

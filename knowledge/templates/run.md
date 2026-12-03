@@ -3,6 +3,7 @@ features: {{features}}
 date: {{date}}
 result: skipped
 tier: low
+level: {{level}}
 repo: {{repo}}
 commit: "{{commit}}"
 ---
