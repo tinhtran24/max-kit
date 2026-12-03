@@ -6,7 +6,7 @@ Read this at boot to choose the feature id, then open only `harness/features/<ID
 
 ## State Summary
 
-draft: 0, reviewable: 0, active: 3, blocked: 0, passing: 19, retired: 0
+draft: 0, reviewable: 0, active: 2, blocked: 0, passing: 20, retired: 0
 
 ## Feature Lookup
 
@@ -33,4 +33,4 @@ draft: 0, reviewable: 0, active: 3, blocked: 0, passing: 19, retired: 0
 | MK-PORT-009 | passing | packs | Migration batch 8: orchestration pack, dogfood and orchestrate | 2026-12-03 |
 | MK-SECRETS-001 | passing | security | Secrets: local encrypted vault (mk secrets), agent approvals, output redaction, secret-file guard, mk-vault skill | 2026-11-27 |
 | MK-VERIFY-001 | passing | harness | Trustworthy evidence: verify command, acceptance criteria, stale evidence, verifier agent, redaction | 2026-11-27 |
-| MK-VERIFY-002 | active | harness | Verification gates: smoke tags, PR evidence, evidence add | 2026-12-03 |
+| MK-VERIFY-002 | passing | harness | Verification gates: smoke tags, PR evidence, evidence add | 2026-12-03 |

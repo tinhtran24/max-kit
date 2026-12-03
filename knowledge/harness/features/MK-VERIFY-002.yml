@@ -3,7 +3,7 @@ id: MK-VERIFY-002
 title: "Verification gates: smoke tags, PR evidence, evidence add"
 area: harness
 priority: high
-state: active
+state: passing
 verification_level: contract
 trigger:
   type: user_request
@@ -50,6 +50,8 @@ verification:
     - run: npm test
       covers: [ AC1, AC2, AC3, AC4 ]
   expected_result: "test/gates.test.mjs passes with the full suite."
-evidence: []
+evidence:
+  - harness/runs/2026-12-03-verify-mk-verify-002-2.md
 unknowns: []
 updated_at: 2026-12-03
+last_verified_at: 2026-12-03
