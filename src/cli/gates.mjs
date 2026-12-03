@@ -34,14 +34,15 @@ export default async function gatesCommand(argv) {
   return ok ? 0 : 1;
 }
 
-function writeIfNew(file, content, force, notes) {
+function writeIfNew(root, file, content, force, notes) {
+  const shown = path.relative(root, file).split(path.sep).join("/");
   if (fs.existsSync(file) && fs.readFileSync(file, "utf8") !== content && !force) {
-    notes.push(`kept ${file} (it exists and differs; --force replaces it)`);
+    notes.push(`kept ${shown} (it exists and differs; --force replaces it)`);
     return;
   }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, content);
-  notes.push(`wrote ${file}`);
+  notes.push(`wrote ${shown}`);
 }
 
 export async function ciCommand(argv) {
@@ -61,13 +62,13 @@ export async function ciCommand(argv) {
   const repoDir = kb ? cfg.root : path.join(cfg.root, (cfg.repos.find((r) => r.id === o._[0]) || {}).path || "");
   const gates = kb ? null : gatesForRepo(cfg, o._[0]);
   if (o.flags.write) {
-    if (gates) writeIfNew(path.join(repoDir, GATES_FILE), `${JSON.stringify(gates, null, 2)}\n`, true, notes);
-    if (o.options.provider === "github") writeIfNew(path.join(repoDir, ".github", "workflows", "max-kit-gates.yml"), snippet, o.flags.force, notes);
+    if (gates) writeIfNew(cfg.root, path.join(repoDir, GATES_FILE), `${JSON.stringify(gates, null, 2)}\n`, true, notes);
+    if (o.options.provider === "github") writeIfNew(cfg.root, path.join(repoDir, ".github", "workflows", "max-kit-gates.yml"), snippet, o.flags.force, notes);
   }
   if (o.options.provider === "bitbucket" || !o.flags.write) {
     console.log(o.options.provider === "bitbucket" ? `# add under pipelines.pull-requests."**" in bitbucket-pipelines.yml\n${snippet}` : snippet);
   }
-  for (const n of notes) console.log(n.replace(`${cfg.root}${path.sep}`, ""));
+  for (const n of notes) console.log(n);
   if (!o.options.ref) console.log("note: CI installs max-kit from main; pass --ref <commit> to pin the version");
   console.log("note: the step only blocks merges when branch protection requires passing builds");
   if (gates && !o.flags.write) console.log(`note: --write also writes ${GATES_FILE} in the repo; CI needs it`);
