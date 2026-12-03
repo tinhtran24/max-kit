@@ -60,6 +60,7 @@ Run inside a knowledgebase (`npm run <script>` wraps each one).
 | `max-kit update` | Refresh kit-owned files and re-render after upgrading the kit |
 | `max-kit doctor` | Report setup problems |
 | `mk secrets <command>` | Encrypted local vault: `set`/`rotate` from stdin, `search`, `compare`, `import-env`, `run --env VAR=REF -- <program>` with output redaction, user approvals for agents, `audit` (see `mk secrets help`) |
+| `mk checks list` / `checks run <file...>` | The edit checks in `checks.onEdit`; the post-tool hook runs the same checks after every agent edit |
 | `mk skills lint` / `skills list` | Check skill packs; list packs |
 | `max-kit adapters list` / `adapters show <id>` | Runtimes the kit can render for |
 | `max-kit install <runtime>` | Register the kit with a runtime (Claude Code plugin) |
@@ -92,9 +93,24 @@ App checkouts live inside the knowledgebase folder (listed in `.gitignore` and i
   "branches": { "protected": ["main", "develop"], "deploy": ["staging", "production"] },
   "guards": { "riskyCommands": { "extend": ["\\bsidekiq\\b"] }, "migrationPaths": { "extend": [] }, "disabled": [] },
   "harness": { "staleActiveDays": 30, "staleVerifiedDays": 120 },
-  "boot": { "maxChars": 9000, "maxInstructionLines": 80 }
+  "boot": { "maxChars": 9000, "maxInstructionLines": 80 },
+  "checks": {
+    "onEdit": [
+      { "id": "lint", "cwd": "api", "glob": "src/**/*.{js,ts}", "run": ["npx", "eslint", "{file}"] },
+      { "id": "docs", "glob": "**/*.md", "exclude": "knowledge/log/**", "run": "node bin/check-docs.mjs" }
+    ]
+  }
 }
 ```
+
+### Edit checks
+
+After every agent edit (Claude `Edit`/`Write`/`MultiEdit`/`NotebookEdit`, Codex `apply_patch`), the post-tool hook runs each check whose `glob` matches the edited file. `glob`, `exclude` and the file are relative to the check's `cwd`, which is relative to the knowledgebase root. `run` is an argv array (no shell) or a shell string; `{file}` is the absolute path and `{rel}` the path relative to `cwd` (also in `MK_FILE` and `MK_REL`).
+
+- A failing check sends its redacted output back to the agent as a block, so the agent fixes the file before it does anything else.
+- A check that cannot start, times out (`timeoutSec`, default 60) or runs past the edit's budget (`budgetSec`, default 240) adds a warning instead: the file is not verified, but nothing is blocked.
+- `mk checks run <file...>` runs the same checks by hand or from a git hook. Turn the guard off with `"guards": { "disabled": ["checks"] }`.
+- Keep each check to one file and a few seconds. Whole-project suites belong in `mk verify` and CI.
 
 Full schema: [schemas/config.json](schemas/config.json).
 

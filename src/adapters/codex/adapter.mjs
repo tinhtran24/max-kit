@@ -4,6 +4,7 @@ const EVENT_NAMES = {
   session: "SessionStart",
   prompt: "UserPromptSubmit",
   "pre-tool": "PreToolUse",
+  "post-tool": "PostToolUse",
   stop: "Stop"
 };
 
@@ -26,7 +27,7 @@ export function patchFiles(patch) {
 }
 
 const hookCommand = (event) => `npx --no-install max-kit hook ${event} --runtime codex`;
-const handler = (event, statusMessage) => ({ type: "command", command: hookCommand(event), timeout: 30, statusMessage });
+const handler = (event, statusMessage, timeout = 30) => ({ type: "command", command: hookCommand(event), timeout, statusMessage });
 
 export function renderHooks() {
   return {
@@ -34,6 +35,7 @@ export function renderHooks() {
       SessionStart: [{ hooks: [handler("session", "max-kit: loading boot context")] }],
       UserPromptSubmit: [{ hooks: [handler("prompt", "max-kit: harness reminder")] }],
       PreToolUse: [{ matcher: "^(Bash|apply_patch|Edit|Write)$", hooks: [handler("pre-tool", "max-kit: checking guards")] }],
+      PostToolUse: [{ matcher: "^(apply_patch|Edit|Write)$", hooks: [handler("post-tool", "max-kit: running edit checks", 300)] }],
       Stop: [{ hooks: [handler("stop", "max-kit: checking evidence")] }]
     }
   };
@@ -56,7 +58,7 @@ export default {
     instructions: "native",
     skills: "native",
     agents: "as-skills",
-    hooks: ["session", "prompt", "pre-tool", "stop"],
+    hooks: ["session", "prompt", "pre-tool", "post-tool", "stop"],
     plugin: "none",
     blocking: "json",
     ask: false
@@ -114,7 +116,7 @@ export default {
       if (event === "pre-tool" && decision.type === "deny") {
         return { stdout: JSON.stringify({ hookSpecificOutput: { hookEventName, permissionDecision: "deny", permissionDecisionReason: decision.reason } }), exitCode: 0 };
       }
-      if (event === "stop" && decision.type === "block") {
+      if ((event === "stop" || event === "post-tool") && decision.type === "block") {
         return { stdout: JSON.stringify({ decision: "block", reason: decision.reason }), exitCode: 0 };
       }
       return { stdout: "", exitCode: 0 };

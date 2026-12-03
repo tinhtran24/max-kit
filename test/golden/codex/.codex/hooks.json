@@ -37,6 +37,19 @@
         ]
       }
     ],
+    "PostToolUse": [
+      {
+        "matcher": "^(apply_patch|Edit|Write)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx --no-install max-kit hook post-tool --runtime codex",
+            "timeout": 300,
+            "statusMessage": "max-kit: running edit checks"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
