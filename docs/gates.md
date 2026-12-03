@@ -92,4 +92,17 @@ Agents load the root instruction file every session, so it stays short and route
 
 `mk layers check [<repo>]` (every configured repo with a `CLAUDE.md` when no argument is given) fails on a missing or wrong `AGENTS.md` pointer for the root or any area, line budgets (`--root-lines` 150, `--area-lines` 200, `--skill-lines` 150), routing-table targets that do not exist, and repository skills whose name differs from the folder, that lack a description, are missing from the index or from `.agents/skills`. It warns on `@` imports, a missing routing table, and descriptions that do not say when to use the skill. `mk skills lint --local [<repo>]` runs the skills part alone.
 
+
+## Gates in CI
+
+Hooks guide the agent; CI is what blocks a merge. `mk gates run` runs every configured gate in one step: each docs entry (with its ADR check, and `mk layers check` when the entry sets `"layers": true`) and each language entry over the tracked files, plus the commit messages in `<base>..HEAD` with `--base`.
+
+App repositories run their CI without the knowledgebase, so `mk ci emit <repo-id> --provider github|bitbucket --write` copies that repo's docs and language entries into `<repo>/.max-kit/gates.json` (roots made relative to the repo; regenerate it after changing the config). The CI step installs max-kit from its repository at `--ref` (default `main`; pin a commit) and runs `gates run --config .max-kit/gates.json --base <target>` with full git history.
+
+- GitHub: `--write` also adds `.github/workflows/max-kit-gates.yml`; an existing file is kept unless `--force`.
+- Bitbucket: the step is printed for `pipelines.pull-requests` in `bitbucket-pipelines.yml`, which max-kit never edits. It fetches the destination branch and uses it as the base.
+- `mk ci emit kb` emits the same for the knowledgebase repository itself (`npm ci`, `max-kit check`, `max-kit gates run`).
+
+A gate only blocks merges when the branch rule requires passing builds (GitHub branch protection, Bitbucket "Require passing builds").
+
 Full schema: [schemas/config.json](../schemas/config.json).

@@ -22,7 +22,8 @@ export function normaliseDocs(raw) {
     adr: d.adr ? { dir: d.adr.dir || "docs/adr", pattern: d.adr.pattern || "ADR-(\\d{4})", index: d.adr.index ?? "README.md" } : null,
     links: d.links ? { file: d.links.file, prefix: d.links.prefix || "WIKI", forbidPaths: list(d.links.forbidPaths), scan: list(d.links.scan).length ? list(d.links.scan) : ["**/*"] } : null,
     relativeLinks: d.relativeLinks !== false,
-    routing: list(d.routing)
+    routing: list(d.routing),
+    layers: d.layers === true
   }));
 }
 

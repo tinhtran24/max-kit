@@ -7,6 +7,8 @@ export const COMMANDS = {
   new: ["./new.mjs", "new feature <ID> \"<title>\" <area> [trigger] | new run <ID[,ID]> <slug> [--repo <id>] [--level <level>]"],
   adr: ["./adr.mjs", "Architecture decision records: adr new \"<title>\" [--supersedes N] | supersede <old> <new> | list | check"],
   layers: ["./layers.mjs", "Layered agent instructions in an app repo: layers init <repo|path> [--areas a,b] | layers check [<repo|path>]"],
+  gates: ["./gates.mjs", "Run every configured gate: gates run [--config .max-kit/gates.json] [--base <ref>]"],
+  ci: ["./ci.mjs", "CI step for the gates: ci emit <repo-id | kb> --provider github|bitbucket [--ref r] [--write]"],
   evidence: ["./evidence.mjs", "Add one evidence line to a feature: evidence add <ID> (--pr <url> | --run <file> | --url <url>)"],
   verify: ["./verify.mjs", "Run a feature's verification commands and record the evidence: verify <ID> [--repo <id>] [--tier high|low] [--allow-risky] [--dry-run]"],
   log: ["./log.mjs", "Append to this month's log: log <kind> \"<title>\" [note ...]"],
@@ -48,5 +50,7 @@ export const SUBCOMMANDS = {
   adr: ["new", "supersede", "list", "check"],
   lang: ["check"],
   githooks: ["install", "status"],
-  layers: ["init", "check"]
+  layers: ["init", "check"],
+  gates: ["run"],
+  ci: ["emit"]
 };
