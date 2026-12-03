@@ -3,7 +3,7 @@ id: MK-LAYERS-001
 title: "Layered agent instructions and repository skills"
 area: docs
 priority: medium
-state: active
+state: passing
 verification_level: contract
 trigger:
   type: user_request
@@ -23,13 +23,19 @@ scope:
     - writing the rules themselves; the knowledgebase's own generated CLAUDE.md
 acceptance:
   - id: AC1
-    then: init scaffolds a repo that passes the check, keeps existing files, and writes nothing on --dry-run
+    then: init scaffolds a repo that passes the check, keeps existing files, and
+      writes nothing on --dry-run
   - id: AC2
-    then: check reports missing root and area AGENTS.md pointers, a pointer that names no CLAUDE.md, line budgets, eager imports and missing routing targets
+    then: check reports missing root and area AGENTS.md pointers, a pointer that
+      names no CLAUDE.md, line budgets, eager imports and missing routing
+      targets
   - id: AC3
-    then: local skills lint reports name mismatches, missing SKILL.md, budgets, index drift both ways and skills missing from the mirror, and warns on descriptions without "use when"
+    then: local skills lint reports name mismatches, missing SKILL.md, budgets,
+      index drift both ways and skills missing from the mirror, and warns on
+      descriptions without "use when"
   - id: AC4
-    then: the commands resolve repos by id from the config and check every configured repo with a CLAUDE.md by default
+    then: the commands resolve repos by id from the config and check every
+      configured repo with a CLAUDE.md by default
 watch:
   - src/core/layers.mjs
   - src/cli/layers.mjs
@@ -40,6 +46,8 @@ verification:
     - run: npm test
       covers: [ AC1, AC2, AC3, AC4 ]
   expected_result: "test/layers.test.mjs passes with the full suite."
-evidence: []
+evidence:
+  - harness/runs/2026-12-03-verify-mk-layers-001.md
 unknowns: []
 updated_at: 2026-12-03
+last_verified_at: 2026-12-03
