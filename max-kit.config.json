@@ -29,5 +29,23 @@
     "maxChars": 9000,
     "maxInstructionLines": 80
   },
+  "checks": {
+    "onEdit": [
+      {
+        "id": "skills-lint",
+        "glob": [
+          "packs/**",
+          "skills/**"
+        ],
+        "run": [
+          "node",
+          "bin/max-kit.mjs",
+          "skills",
+          "lint"
+        ],
+        "timeoutSec": 30
+      }
+    ]
+  },
   "kitVersion": "0.1.0"
 }

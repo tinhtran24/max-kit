@@ -3,6 +3,7 @@ import path from "node:path";
 import { CONFIG_FILE, findRoot, kitVersion, loadConfig } from "../core/config.mjs";
 import { loadAdapters } from "../adapters/registry.mjs";
 import { syncKnowledgebase } from "./sync.mjs";
+import { validateChecks } from "../core/checks.mjs";
 
 export default async function doctor() {
   let problems = 0;
@@ -34,6 +35,10 @@ export default async function doctor() {
   if (cfg.kitVersion && cfg.kitVersion !== kitVersion()) info(`knowledgebase was set up with kit ${cfg.kitVersion}; run max-kit update`);
   fs.existsSync(path.join(root, ".git")) ? ok("git repository") : bad("not a git repository; run git init");
   fs.existsSync(path.join(root, "node_modules", "yaml")) || fs.existsSync(path.join(root, "node_modules", "max-kit")) ? ok("dependencies installed") : bad("dependencies missing; run npm install");
+
+  const checkProblems = validateChecks(cfg.raw.checks);
+  for (const p of checkProblems) bad(p);
+  if (!checkProblems.length && cfg.checks.onEdit.length) ok(`${cfg.checks.onEdit.length} edit check(s) configured`);
 
   for (const r of cfg.repos) fs.existsSync(path.join(root, r.path)) ? ok(`repo ${r.id} at ${r.path}`) : bad(`repo ${r.id}: ${r.path} not found`);
 

@@ -23,7 +23,7 @@ export default {
     instructions: "native",      // native | import | none : reads AGENTS.md itself, imports it, or neither
     skills: "none",              // native | plugin | none
     agents: "none",
-    hooks: [],                   // any of: session, prompt, pre-tool, stop
+    hooks: [],                   // any of: session, prompt, pre-tool, post-tool, stop
     plugin: "none",
     blocking: "none",            // how a guard denies a call: json | exit-code-2 | none
     ask: false                   // can a hook ask the user? if false, "ask" follows guards.askFallback
@@ -85,10 +85,10 @@ Tool kinds: `shell`, `edit`, `write`, `read`, `search`, `web`, `other`. Map the 
 
 | Decision | Meaning |
 | --- | --- |
-| `{ type: "context", text }` | Add text to the agent's context (session, prompt) |
+| `{ type: "context", text }` | Add text to the agent's context (session, prompt, post-tool) |
 | `{ type: "deny", reason }` | Block the tool call |
 | `{ type: "ask", reason }` | Ask the user before the tool call |
-| `{ type: "block", reason }` | Do not stop yet; continue with the reason |
+| `{ type: "block", reason }` | Stop: do not stop yet; continue with the reason. Post-tool: the tool already ran; send the reason back so the agent acts on it next |
 
 Set `capabilities.ask: false` when the runtime cannot ask from a hook. Core then turns `ask` into `deny` (default) or into a context warning when the knowledgebase sets `guards.askFallback: "warn"`. Any exception in the hook path fails open.
 

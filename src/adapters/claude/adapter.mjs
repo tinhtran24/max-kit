@@ -18,6 +18,7 @@ const EVENT_NAMES = {
   session: "SessionStart",
   prompt: "UserPromptSubmit",
   "pre-tool": "PreToolUse",
+  "post-tool": "PostToolUse",
   stop: "Stop"
 };
 
@@ -38,7 +39,7 @@ export default {
     instructions: "import",
     skills: "plugin",
     agents: "plugin",
-    hooks: ["session", "prompt", "pre-tool", "stop"],
+    hooks: ["session", "prompt", "pre-tool", "post-tool", "stop"],
     plugin: "native",
     blocking: "json",
     ask: true
@@ -105,7 +106,7 @@ export default {
           exitCode: 0
         };
       }
-      if (event === "stop" && decision.type === "block") {
+      if ((event === "stop" || event === "post-tool") && decision.type === "block") {
         return { stdout: JSON.stringify({ decision: "block", reason: decision.reason }), exitCode: 0 };
       }
       return { stdout: "", exitCode: 0 };

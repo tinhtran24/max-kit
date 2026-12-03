@@ -140,6 +140,7 @@
               "risky-command",
               "evidence",
               "secrets",
+              "checks",
               "improve"
             ]
           }
@@ -177,6 +178,91 @@
             "error"
           ],
           "description": "How check reports passing features whose watched paths changed since the verified commit"
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Checks the post-tool hook runs after every agent edit; failures go back to the agent",
+      "properties": {
+        "onEdit": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "run"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Name shown in results and in guard events"
+              },
+              "glob": {
+                "description": "Files to check, relative to cwd",
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "exclude": {
+                "description": "Files to skip, relative to cwd",
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "run": {
+                "description": "Command as an argv array (no shell) or a shell string; {file} is the absolute path, {rel} the path relative to cwd",
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Working folder relative to the knowledgebase root (default .)"
+              },
+              "timeoutSec": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "budgetSec": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Total time for all checks of one edit (default 240)"
+        },
+        "maxOutputChars": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Failure output sent back to the agent (default 4000)"
         }
       }
     },
