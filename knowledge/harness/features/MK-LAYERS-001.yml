@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../../schemas/feature.json
+id: MK-LAYERS-001
+title: "Layered agent instructions and repository skills"
+area: docs
+priority: medium
+state: active
+verification_level: contract
+trigger:
+  type: user_request
+  summary: "Phase 10 step 9h of docs/plan.md: a short root instruction file that
+    routes to area files, docs and skills, readable by Claude and Codex alike."
+behavior: >
+  mk layers init scaffolds a root CLAUDE.md with a routing table, AGENTS.md
+  pointers for the root and each area, area CLAUDE.md files, a skills index and
+  .agents/skills as a symlink, keeping existing files. mk layers check fails on
+  missing or wrong pointers, line budgets, missing routing targets and broken
+  repository skills, and warns on eager @ imports. mk skills lint --local checks
+  a repository's own skills: name, description, budget, index and mirror.
+scope:
+  in:
+    - src/core/layers.mjs, src/cli/layers.mjs, skills lint --local
+  out:
+    - writing the rules themselves; the knowledgebase's own generated CLAUDE.md
+acceptance:
+  - id: AC1
+    then: init scaffolds a repo that passes the check, keeps existing files, and writes nothing on --dry-run
+  - id: AC2
+    then: check reports missing root and area AGENTS.md pointers, a pointer that names no CLAUDE.md, line budgets, eager imports and missing routing targets
+  - id: AC3
+    then: local skills lint reports name mismatches, missing SKILL.md, budgets, index drift both ways and skills missing from the mirror, and warns on descriptions without "use when"
+  - id: AC4
+    then: the commands resolve repos by id from the config and check every configured repo with a CLAUDE.md by default
+watch:
+  - src/core/layers.mjs
+  - src/cli/layers.mjs
+  - src/cli/skills.mjs
+verification:
+  mode: automated
+  commands:
+    - run: npm test
+      covers: [ AC1, AC2, AC3, AC4 ]
+  expected_result: "test/layers.test.mjs passes with the full suite."
+evidence: []
+unknowns: []
+updated_at: 2026-12-03

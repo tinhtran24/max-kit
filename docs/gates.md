@@ -81,4 +81,15 @@ Hosts that cannot read a PR template from a file (set it as the repository's def
 - Files ignored by git are skipped; `include`/`exclude` choose the Markdown files (default `**/*.md`).
 - For feedback while editing, add `{ "glob": "**/*.md", "run": ["npx", "--no-install", "max-kit", "docs", "check", "api"] }` to `checks.onEdit`.
 
+
+## Layered instructions
+
+Agents load the root instruction file every session, so it stays short and routes to the rest. `mk layers init <repo-id | path> --areas backend,frontend` scaffolds that shape in an app repository, keeping any file that already exists (`--force` replaces, `--dry-run` shows):
+
+- `CLAUDE.md`: one-line rules and a "Before you ... read ..." table; `AGENTS.md` points at it for Codex and other agents.
+- `<area>/CLAUDE.md` with an `<area>/AGENTS.md` pointer, loaded only when working in that folder. Use links from the table, not `@` imports, which load eagerly.
+- `.claude/skills/README.md`, the skills index, and `.agents/skills` as a symlink to `.claude/skills`.
+
+`mk layers check [<repo>]` (every configured repo with a `CLAUDE.md` when no argument is given) fails on a missing or wrong `AGENTS.md` pointer for the root or any area, line budgets (`--root-lines` 150, `--area-lines` 200, `--skill-lines` 150), routing-table targets that do not exist, and repository skills whose name differs from the folder, that lack a description, are missing from the index or from `.agents/skills`. It warns on `@` imports, a missing routing table, and descriptions that do not say when to use the skill. `mk skills lint --local [<repo>]` runs the skills part alone.
+
 Full schema: [schemas/config.json](../schemas/config.json).

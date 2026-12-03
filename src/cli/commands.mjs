@@ -6,6 +6,7 @@ export const COMMANDS = {
   check: ["./check.mjs", "Quality gate: harness lint, index, log, links, boot budget, sync"],
   new: ["./new.mjs", "new feature <ID> \"<title>\" <area> [trigger] | new run <ID[,ID]> <slug> [--repo <id>] [--level <level>]"],
   adr: ["./adr.mjs", "Architecture decision records: adr new \"<title>\" [--supersedes N] | supersede <old> <new> | list | check"],
+  layers: ["./layers.mjs", "Layered agent instructions in an app repo: layers init <repo|path> [--areas a,b] | layers check [<repo|path>]"],
   evidence: ["./evidence.mjs", "Add one evidence line to a feature: evidence add <ID> (--pr <url> | --run <file> | --url <url>)"],
   verify: ["./verify.mjs", "Run a feature's verification commands and record the evidence: verify <ID> [--repo <id>] [--tier high|low] [--allow-risky] [--dry-run]"],
   log: ["./log.mjs", "Append to this month's log: log <kind> \"<title>\" [note ...]"],
@@ -23,7 +24,7 @@ export const COMMANDS = {
   plan: ["./plan.mjs", "Implementation plans as files: create, show, check, update, resolve, validate (mk plan help)"],
   prefs: ["./prefs.mjs", "Preferences: resolve, get, set, unset [--scope project|user]"],
   secrets: ["./secrets.mjs", "Encrypted local vault: set, get, search, run --env VAR=REF, approve, audit (mk secrets help)"],
-  skills: ["./skills.mjs", "Skills and packs: skills lint | skills list"],
+  skills: ["./skills.mjs", "Skills and packs: skills lint [--local [<repo|path>]] | skills list"],
   checks: ["./checks.mjs", "Edit checks from checks.onEdit (also run by the post-tool hook): checks list | checks run <file...> [--json]"],
   docs: ["./docs.mjs", "Docs gate: line budgets, ADR and link-table ids, relative links, routing tables: docs check [<id>] [--json]"],
   install: ["./install.mjs", "Register the kit with a runtime: install <runtime> [--source <path|owner/repo>]"]
@@ -46,5 +47,6 @@ export const SUBCOMMANDS = {
   evidence: ["add"],
   adr: ["new", "supersede", "list", "check"],
   lang: ["check"],
-  githooks: ["install", "status"]
+  githooks: ["install", "status"],
+  layers: ["init", "check"]
 };

@@ -6,7 +6,7 @@ Read this at boot to choose the feature id, then open only `harness/features/<ID
 
 ## State Summary
 
-draft: 0, reviewable: 0, active: 2, blocked: 0, passing: 23, retired: 0
+draft: 0, reviewable: 0, active: 3, blocked: 0, passing: 23, retired: 0
 
 ## Feature Lookup
 
@@ -22,6 +22,7 @@ draft: 0, reviewable: 0, active: 2, blocked: 0, passing: 23, retired: 0
 | MK-GUARD-001 | passing | guards | Guards: boot context, protected push, deploy-branch edit, migration, risky command, evidence at stop | 2026-11-27 |
 | MK-IMPROVE-001 | passing | improve | mk improve: content-free session and guard events with a session-start nudge | 2026-11-27 |
 | MK-LANG-001 | passing | docs | Repository language check and commit-msg hook | 2026-12-03 |
+| MK-LAYERS-001 | active | docs | Layered agent instructions and repository skills |  |
 | MK-PACKS-001 | passing | packs | Skill packs and port tooling: mk alias, pack loading and rendering, skills lint, port script | 2026-11-27 |
 | MK-PLAN-001 | passing | plans | Plan first: plan mode, plan items and their check | 2026-12-03 |
 | MK-PORT-001 | passing | packs | Migration batch 1: workflow pack, clean skills and agents | 2026-11-27 |
