@@ -3,7 +3,7 @@ id: MK-CHECKS-001
 title: "Edit checks: post-tool hook runs repo checks on every agent edit"
 area: checks
 priority: high
-state: active
+state: passing
 verification_level: contract
 trigger:
   type: user_request
@@ -17,21 +17,26 @@ behavior: >
   only warns. mk checks list/run runs the same checks by hand.
 scope:
   in:
-    - src/core/checks.mjs, src/core/glob.mjs, src/guards/checks.mjs, src/cli/checks.mjs
-    - post-tool event in both adapters, hooks/hooks.json and the Codex hooks.json render
+    - src/core/checks.mjs, src/core/glob.mjs, src/guards/checks.mjs,
+      src/cli/checks.mjs
+    - post-tool event in both adapters, hooks/hooks.json and the Codex
+      hooks.json render
     - checks section in schemas/config.json; doctor validates it
   out:
     - whole-project suites (they stay in mk verify and CI)
     - live sessions in Claude Code and Codex (MK-CLAUDE-001, MK-CODEX-001)
 acceptance:
   - id: AC1
-    then: a failing check blocks with its output in both runtimes and is recorded as a guard event
+    then: a failing check blocks with its output in both runtimes and is recorded as
+      a guard event
   - id: AC2
-    then: unmatched files, excluded files, files outside cwd and a disabled guard stay silent
+    then: unmatched files, excluded files, files outside cwd and a disabled guard
+      stay silent
   - id: AC3
     then: a check that cannot start or times out warns instead of blocking
   - id: AC4
-    then: mk checks run exits 1 on a failing file and 0 on a passing one; the kit runs its own skills lint as an edit check
+    then: mk checks run exits 1 on a failing file and 0 on a passing one; the kit
+      runs its own skills lint as an edit check
 watch:
   - src/core/checks.mjs
   - src/core/glob.mjs
@@ -47,7 +52,10 @@ verification:
       covers: [ AC4 ]
     - run: node bin/max-kit.mjs doctor
       covers: [ AC4 ]
-  expected_result: "test/checks.test.mjs passes with the full suite; the kit's own skills-lint edit check passes; doctor reports the check as configured."
-evidence: []
+  expected_result: "test/checks.test.mjs passes with the full suite; the kit's own
+    skills-lint edit check passes; doctor reports the check as configured."
+evidence:
+  - harness/runs/2026-12-03-verify-mk-checks-001.md
 unknowns: []
 updated_at: 2026-12-03
+last_verified_at: 2026-12-03
