@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { existingDir, readJson } from "./util.mjs";
+import { normaliseChecks } from "./checks.mjs";
 
 export const CONFIG_FILE = "max-kit.config.json";
 export const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -90,15 +91,19 @@ export function loadConfig(root) {
     },
     guards: {
       riskyCommands: uniq([...(profile.riskyCommands || []), ...repos.flatMap((r) => (r.profile !== profile.id ? loadProfile(r.profile).riskyCommands || [] : [])), ...(guards.riskyCommands?.extend || [])]),
+      secretPaths: uniq([...(profile.secretPaths || []), ...(guards.secretPaths?.extend || [])]),
       migrationPaths: uniq([...(profile.migrations?.paths || []), ...repos.flatMap((r) => r.migrationPaths), ...(guards.migrationPaths?.extend || [])]),
       evidenceReminder: guards.evidenceReminder ?? true,
+      askFallback: guards.askFallback === "warn" ? "warn" : "deny",
       disabled: guards.disabled || []
     },
     harness: {
       idPattern: raw.harness?.idPattern || (idPrefix ? `^${idPrefix}(-[A-Z0-9]+)+-[0-9]{3}$` : "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+-[0-9]{3}$"),
       staleActiveDays: raw.harness?.staleActiveDays ?? 30,
-      staleVerifiedDays: raw.harness?.staleVerifiedDays ?? 120
+      staleVerifiedDays: raw.harness?.staleVerifiedDays ?? 120,
+      staleEvidence: raw.harness?.staleEvidence === "error" ? "error" : "warn"
     },
+    checks: normaliseChecks(raw.checks),
     boot: {
       maxChars: raw.boot?.maxChars ?? 9000,
       maxInstructionLines: raw.boot?.maxInstructionLines ?? 80,

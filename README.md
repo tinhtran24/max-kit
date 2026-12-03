@@ -2,10 +2,12 @@
 
 A control-plane kit for coding agents. It gives any project a small knowledgebase that tells every agent session what to read first, which rules apply, which commands are dangerous and what proves a task is done. You write it once; adapters render it for each agent runtime your team uses.
 
-- **Evidence-based done.** One YAML file per feature, run files with real output and the commit verified, and a check that fails when something is marked `passing` without evidence.
-- **Guards.** Session boot context, no push to protected branches, no edits on deploy branches, no hand-written migrations, confirmation for risky commands, an evidence reminder before the agent stops. Written once, bridged into each runtime's hook system.
-- **Any stack.** Profiles supply migration folders, generators and risky-command patterns; the config can extend them.
-- **Any runtime.** Claude Code is built in. Other runtimes are adapters: a folder in this repo, an npm package named `max-kit-adapter-*`, or a local module listed in the config. See [docs/adapters.md](docs/adapters.md).
+- **Evidence-based done.** One YAML file per feature with optional acceptance criteria; `max-kit verify` runs its commands and records real output and the commit verified; the check fails when something is `passing` without evidence and warns when files the feature `watch`es changed after the verified commit. A fresh-context `verifier` agent reviews high-risk features against their evidence.
+- **Guards.** Session boot context, no push to protected branches, no edits on deploy branches, no hand-written migrations, no agent reads of `.env` and key files, confirmation for risky commands, an evidence reminder before the agent stops.
+- **Secrets vault.** `mk secrets` keeps values encrypted with the key in the OS keychain; agents use a secret through `mk secrets run`, which injects it and redacts it from the output, and only after the user approves in their own terminal.
+- **Skill packs.** Opt-in `mk-*` skills and agents (`packs` in the config), rendered for each runtime. Written once, bridged into each runtime's hook system.
+- **Any stack.** Profiles (`generic`, `rails`, `laravel`, `node`, `django`, `go`) supply migration folders, generators, test commands and risky-command patterns. `max-kit detect` reads each app repo (Gemfile, composer.json, package.json and lockfiles, pyproject.toml, go.mod, compose files) and fills in the profile, test command, migration generator and container.
+- **Any runtime.** Claude Code and Codex CLI are built in. Other runtimes are adapters: a folder in this repo, an npm package named `max-kit-adapter-*`, or a local module listed in the config. See [docs/adapters.md](docs/adapters.md).
 
 Plan and roadmap: [docs/plan.md](docs/plan.md).
 
@@ -16,6 +18,8 @@ Requirements: Node.js 20+, git.
 ```sh
 npx github:tinhtran24/max-kit init ~/shop-kb --project shop --id-prefix SHOP
 cd ~/shop-kb
+git clone <api-repo-url> api && echo /api/ >> .gitignore    # app checkouts live inside
+npx max-kit detect --write
 npm install
 npm run check
 npx max-kit install claude        # once per machine: plugin with hooks and the harness skill
@@ -32,21 +36,32 @@ To install the Claude Code plugin by hand:
 
 The hooks act only inside a folder that has `max-kit.config.json`, so the plugin never interferes with other workspaces.
 
+### Codex CLI
+
+Add `codex` to `targets` (or `init --targets claude,codex`) and run `npm run sync`. It writes `.codex/hooks.json` (hooks call `npx --no-install max-kit`, so run `npm install` first) and `.agents/skills/harness/`; Codex reads `AGENTS.md` itself. Open Codex in the knowledgebase and run `/hooks` to review and trust them: Codex does not run untrusted project hooks.
+
+Codex hooks cannot ask the user, so risky commands are blocked with a reason by default. Set `guards.askFallback` to `"warn"` to let them run with a warning instead.
+
 ## Commands
 
 Run inside a knowledgebase (`npm run <script>` wraps each one).
 
 | Command | Does |
 | --- | --- |
-| `max-kit init [dir] --project <name> --id-prefix <ABC> [--profile <id>] [--targets claude,...]` | Create a knowledgebase |
+| `max-kit init [dir] --project <name> --id-prefix <ABC> [--profile <id>] [--targets claude,...] [--detect]` | Create a knowledgebase |
+| `max-kit detect [--write]` | Detect each repo's stack, test command, migration generator and container; `--write` fills empty config fields only |
 | `max-kit check` | Quality gate: harness lint, index, log, links, boot budget, generated files |
 | `max-kit sync [--target a,b] [--dry-run] [--check]` | Render `AGENTS.md`, `CLAUDE.md` and each target's files |
 | `max-kit new feature <ID> "<title>" <area> [trigger]` | New draft feature |
-| `max-kit new run <ID[,ID]> <slug> [--repo <id>]` | New evidence file with the repo's commit |
+| `max-kit verify <ID> [--dry-run] [--allow-risky]` | Run the feature's verification commands in their repos, write the run file (commit, branch, redacted output) and mark it passing on success |
+| `max-kit new run <ID[,ID]> <slug> [--repo <id>]` | New evidence file for manual protocols, with the repo's commit |
 | `max-kit log <kind> "<title>" [note ...]` | Append to this month's log |
 | `max-kit index` / `max-kit rollup` | Regenerate the feature index / log views |
 | `max-kit update` | Refresh kit-owned files and re-render after upgrading the kit |
 | `max-kit doctor` | Report setup problems |
+| `mk secrets <command>` | Encrypted local vault: `set`/`rotate` from stdin, `search`, `compare`, `import-env`, `run --env VAR=REF -- <program>` with output redaction, user approvals for agents, `audit` (see `mk secrets help`) |
+| `mk checks list` / `checks run <file...>` | The edit checks in `checks.onEdit`; the post-tool hook runs the same checks after every agent edit |
+| `mk skills lint` / `skills list` | Check skill packs; list packs |
 | `max-kit adapters list` / `adapters show <id>` | Runtimes the kit can render for |
 | `max-kit install <runtime>` | Register the kit with a runtime (Claude Code plugin) |
 | `max-kit hook <event> --runtime <id>` | Hook entry point called by runtimes |
@@ -78,9 +93,24 @@ App checkouts live inside the knowledgebase folder (listed in `.gitignore` and i
   "branches": { "protected": ["main", "develop"], "deploy": ["staging", "production"] },
   "guards": { "riskyCommands": { "extend": ["\\bsidekiq\\b"] }, "migrationPaths": { "extend": [] }, "disabled": [] },
   "harness": { "staleActiveDays": 30, "staleVerifiedDays": 120 },
-  "boot": { "maxChars": 9000, "maxInstructionLines": 80 }
+  "boot": { "maxChars": 9000, "maxInstructionLines": 80 },
+  "checks": {
+    "onEdit": [
+      { "id": "lint", "cwd": "api", "glob": "src/**/*.{js,ts}", "run": ["npx", "eslint", "{file}"] },
+      { "id": "docs", "glob": "**/*.md", "exclude": "knowledge/log/**", "run": "node bin/check-docs.mjs" }
+    ]
+  }
 }
 ```
+
+### Edit checks
+
+After every agent edit (Claude `Edit`/`Write`/`MultiEdit`/`NotebookEdit`, Codex `apply_patch`), the post-tool hook runs each check whose `glob` matches the edited file. `glob`, `exclude` and the file are relative to the check's `cwd`, which is relative to the knowledgebase root. `run` is an argv array (no shell) or a shell string; `{file}` is the absolute path and `{rel}` the path relative to `cwd` (also in `MK_FILE` and `MK_REL`).
+
+- A failing check sends its redacted output back to the agent as a block, so the agent fixes the file before it does anything else.
+- A check that cannot start, times out (`timeoutSec`, default 60) or runs past the edit's budget (`budgetSec`, default 240) adds a warning instead: the file is not verified, but nothing is blocked.
+- `mk checks run <file...>` runs the same checks by hand or from a git hook. Turn the guard off with `"guards": { "disabled": ["checks"] }`.
+- Keep each check to one file and a few seconds. Whole-project suites belong in `mk verify` and CI.
 
 Full schema: [schemas/config.json](schemas/config.json).
 

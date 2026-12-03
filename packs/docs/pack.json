@@ -1,0 +1,23 @@
+{
+  "description": "Project docs, docs sites, office documents and repository packing.",
+  "requires": [],
+  "skills": [
+    "mk-copywriting",
+    "mk-docs",
+    "mk-docs-seeker",
+    "mk-document-skills",
+    "mk-llms",
+    "mk-markdown-novel-viewer",
+    "mk-mintlify",
+    "mk-project-organization",
+    "mk-repomix"
+  ],
+  "agents": [
+    "mk-docs-manager"
+  ],
+  "planned": [],
+  "plannedAgents": [],
+  "maxSkillKb": {
+    "mk-document-skills": 560
+  }
+}

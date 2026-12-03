@@ -1,5 +1,5 @@
 {
-  "description": "max-kit: boot context, branch, migration and risky-command guards, evidence reminder. Active only inside a folder with max-kit.config.json.",
+  "description": "max-kit: boot context, branch, migration and risky-command guards, edit checks, evidence reminder. Active only inside a folder with max-kit.config.json.",
   "hooks": {
     "SessionStart": [
       { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/max-kit.mjs\" hook session --runtime claude", "timeout": 10 }] }
@@ -8,7 +8,10 @@
       { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/max-kit.mjs\" hook prompt --runtime claude", "timeout": 10 }] }
     ],
     "PreToolUse": [
-      { "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/max-kit.mjs\" hook pre-tool --runtime claude", "timeout": 10 }] }
+      { "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/max-kit.mjs\" hook pre-tool --runtime claude", "timeout": 10 }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write|MultiEdit|NotebookEdit", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/max-kit.mjs\" hook post-tool --runtime claude", "timeout": 300 }] }
     ],
     "Stop": [
       { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/max-kit.mjs\" hook stop --runtime claude", "timeout": 15 }] }

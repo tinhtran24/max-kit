@@ -59,7 +59,7 @@ Every piece of content is loaded into one in-memory model before any runtime see
 | rule | `knowledge/synthesis/team-rules.md`, `agent-boot.md` | id, scope (boot, repo, folder), body, budget weight |
 | skill | `skills/*/SKILL.md`, pack skills | name, description, triggers, body, scripts |
 | agent | `agents/*.md` | name, description, tools (neutral names), body |
-| guard | `src/guards/*.mjs` + profile patterns | id, event (session, prompt, pre-tool, stop, pre-compact), tool kinds, decide(input) |
+| guard | `src/guards/*.mjs` + profile patterns | id, event (session, prompt, pre-tool, post-tool, stop, pre-compact), tool kinds, decide(input) |
 | command | `package.json` scripts of the knowledgebase | name, description |
 
 Neutral tool kinds (`shell`, `edit`, `write`, `read`, `search`, `web`) are mapped to each runtime's tool names by its adapter.
@@ -106,7 +106,7 @@ Rules that keep it dynamic:
 | Runtime | Instructions | Skills | Agents | Hooks | Package | Phase |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude Code (CLI, VS Code, JetBrains, desktop) | `CLAUDE.md` importing `AGENTS.md` | `.claude/skills/` or plugin | `.claude/agents/` or plugin | plugin `hooks/hooks.json` | plugin + marketplace | 1 |
-| Codex CLI (+ IDE extension) | `AGENTS.md` | `.agents/skills/` | rendered as skills | `.codex/hooks.json` | Codex plugin | 3 |
+| Codex CLI (+ IDE extension) | `AGENTS.md` (native) | `.agents/skills/` | none | `.codex/hooks.json` (needs `/hooks` trust; cannot ask) | project files; plugin packaging later | 3 |
 | Generic AGENTS.md readers | `AGENTS.md` | linked | none | none (CI check) | none | 3 |
 | Gemini CLI | `GEMINI.md` or `contextFileName` | per its format | — | per its format | extension | later |
 | Cursor | `.cursor/rules/` | — | — | — | — | later |
@@ -240,6 +240,27 @@ Done when: each pack installs and uninstalls cleanly with `sync`, and `check` pa
 - Release: semver tags, changelog, `npx max-kit@latest init`, plugin marketplace listing, migration guide from an existing knowledgebase.
 
 Done when: v1.0.0 is tagged and a fresh machine goes from `npx max-kit init` to a passing `check` inside both Claude Code and Codex CLI.
+
+### Phase 10 — Repository gates (batch 9)
+
+Gates that keep an agent inside a repository's own rules while it works, not only at the end. Everything is driven by config; nothing is tied to one stack.
+
+| Step | Delivers |
+| --- | --- |
+| 9a | `post-tool` hook event; `checks.onEdit` (glob, exclude, cwd, run, timeout); failures go back to the agent as a block; `mk checks list/run` |
+| 9e | `mk docs check`: line budgets for instruction files and skills, `ADR-xxxx` references, a `<PREFIX>:<id>` link table as the only place with paths into the knowledgebase, relative links, routing-table targets |
+| 9b | Plan first: `mk init --plan-first` (Claude `defaultMode: "plan"`, an AGENTS.md rule for runtimes without a plan mode), `plan.items` in config, `mk plan check` fails on an unanswered item ("none" counts) |
+| 9c | Verification tiers: `verify.tiers`, `verify.t3When` tags; lint requires a T3 run for tagged features; `mk evidence add <ID> --pr <url> [--run <file>]`; optional `harness.passingRequires: ["merged", "ci"]` |
+| 9d | `mk pr-body from-plan`: PR skeleton from the approved plan, sections from config, checked by `pr-body check` |
+| 9f | `mk adr new/list/supersede/check`: numbering, index in sync, supersede links both ways |
+| 9g | `mk lang check` (files, a commit range, a message file; scripts from config) and `mk githooks install` (`core.hooksPath`, `commit-msg`) |
+| 9h | `mk init --layered` (short root file, area files, routing table); area AGENTS.md pointers from `sync`; `mk skills lint --local` for repo skills and their README index |
+| 9i | `mk ci emit --github|--bitbucket`; `doctor` warns when branch protection does not require passing builds |
+| 9j | Profile recipes as skills: size limits, house rules, performance budgets with index coverage |
+
+Order: 9a, 9e, 9b, 9c, 9d, then 9f, 9g, 9h, then 9i, 9j. Each step is one harness feature with evidence.
+
+Done when: a repository can declare its gates once in config, an agent gets every failure while editing, and the same gates run in CI.
 
 ## 4. Adding a new runtime later
 

@@ -1,0 +1,13 @@
+{
+  "description": "Threat intelligence and OSINT analysis.",
+  "requires": [],
+  "skills": [
+    "mk-cti"
+  ],
+  "agents": [],
+  "planned": [],
+  "plannedAgents": [],
+  "maxSkillKb": {
+    "mk-cti": 1120
+  }
+}

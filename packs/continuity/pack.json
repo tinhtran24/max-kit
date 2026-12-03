@@ -1,0 +1,26 @@
+{
+  "description": "Keep work going across sessions: handoff, journal, retro, status, context budgets.",
+  "requires": [
+    "workflow"
+  ],
+  "skills": [
+    "mk-autoresearch",
+    "mk-codex-goal",
+    "mk-context-engineering",
+    "mk-dogfood",
+    "mk-folder-context",
+    "mk-goal-warmup",
+    "mk-handoff",
+    "mk-interview-docs",
+    "mk-journal",
+    "mk-loop",
+    "mk-retro",
+    "mk-watzup"
+  ],
+  "agents": [
+    "mk-journal-writer",
+    "mk-kongming"
+  ],
+  "planned": [],
+  "plannedAgents": []
+}

@@ -1,0 +1,18 @@
+{
+  "description": "Images, video, audio and brand design.",
+  "requires": [],
+  "skills": [
+    "mk-ai-artist",
+    "mk-ai-multimodal",
+    "mk-design",
+    "mk-hyperframes",
+    "mk-media",
+    "mk-remotion"
+  ],
+  "agents": [],
+  "planned": [],
+  "plannedAgents": [],
+  "maxSkillKb": {
+    "mk-design": 480
+  }
+}

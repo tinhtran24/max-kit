@@ -1,0 +1,19 @@
+{
+  "description": "Architecture and technical diagrams, code graphs and previews.",
+  "requires": [],
+  "skills": [
+    "mk-diagram",
+    "mk-excalidraw",
+    "mk-gkg",
+    "mk-graphify",
+    "mk-mermaidjs-v11",
+    "mk-preview",
+    "mk-tech-graph"
+  ],
+  "agents": [],
+  "planned": [],
+  "plannedAgents": [],
+  "maxSkillKb": {
+    "mk-diagram": 1900
+  }
+}

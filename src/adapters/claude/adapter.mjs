@@ -18,6 +18,7 @@ const EVENT_NAMES = {
   session: "SessionStart",
   prompt: "UserPromptSubmit",
   "pre-tool": "PreToolUse",
+  "post-tool": "PostToolUse",
   stop: "Stop"
 };
 
@@ -38,9 +39,10 @@ export default {
     instructions: "import",
     skills: "plugin",
     agents: "plugin",
-    hooks: ["session", "prompt", "pre-tool", "stop"],
+    hooks: ["session", "prompt", "pre-tool", "post-tool", "stop"],
     plugin: "native",
-    blocking: "json"
+    blocking: "json",
+    ask: true
   },
   toolKinds: TOOL_KINDS,
 
@@ -50,7 +52,12 @@ export default {
   },
 
   render(model) {
+    const packFiles = [
+      ...(model.packSkills || []).flatMap((skill) => skill.files.map((f) => ({ path: `.claude/skills/${skill.name}/${f.path}`, content: f.content }))),
+      ...(model.packAgents || []).map((a) => ({ path: `.claude/agents/${a.name}.md`, content: a.raw }))
+    ];
     return [
+      ...packFiles,
       {
         path: "CLAUDE.md",
         content: `${GENERATED}
@@ -75,13 +82,14 @@ export default {
         runtime: "claude",
         cwd: p.cwd || process.cwd(),
         sessionId: p.session_id || "",
+        transcriptPath: p.transcript_path || "",
         stopActive: Boolean(p.stop_hook_active),
         prompt: p.prompt || "",
         tool: {
           name,
           kind: TOOL_KINDS[name] || (name ? "other" : ""),
           command: p.tool_input?.command || "",
-          filePath: p.tool_input?.file_path || p.tool_input?.notebook_path || ""
+          filePath: p.tool_input?.file_path || p.tool_input?.notebook_path || (name === "Grep" ? p.tool_input?.path || "" : "")
         }
       };
     },
@@ -98,7 +106,7 @@ export default {
           exitCode: 0
         };
       }
-      if (event === "stop" && decision.type === "block") {
+      if ((event === "stop" || event === "post-tool") && decision.type === "block") {
         return { stdout: JSON.stringify({ decision: "block", reason: decision.reason }), exitCode: 0 };
       }
       return { stdout: "", exitCode: 0 };

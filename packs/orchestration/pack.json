@@ -1,0 +1,25 @@
+{
+  "description": "Multi-agent and multi-session orchestration, routing and skill authoring.",
+  "requires": [
+    "workflow"
+  ],
+  "skills": [
+    "mk-coding-level",
+    "mk-find-skills",
+    "mk-help",
+    "mk-orchestrate",
+    "mk-plans-kanban",
+    "mk-project-management",
+    "mk-router",
+    "mk-skill-creator",
+    "mk-team"
+  ],
+  "agents": [
+    "mk-project-manager"
+  ],
+  "planned": [],
+  "plannedAgents": [],
+  "maxSkillKb": {
+    "mk-skill-creator": 600
+  }
+}

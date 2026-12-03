@@ -1,0 +1,28 @@
+{
+  "description": "Frontend, UI and UX: React, Next.js, styling, design systems, 3D.",
+  "requires": [],
+  "skills": [
+    "mk-frontend",
+    "mk-frontend-design",
+    "mk-page-builder",
+    "mk-react",
+    "mk-shader",
+    "mk-show-off",
+    "mk-stitch",
+    "mk-tanstack",
+    "mk-threejs",
+    "mk-ui-styling",
+    "mk-uiux",
+    "mk-ux-audit",
+    "mk-web-frameworks",
+    "mk-webmcp"
+  ],
+  "agents": [
+    "mk-ui-ux-designer"
+  ],
+  "planned": [],
+  "plannedAgents": [],
+  "maxSkillKb": {
+    "mk-uiux": 1550
+  }
+}
