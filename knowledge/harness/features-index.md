@@ -6,12 +6,13 @@ Read this at boot to choose the feature id, then open only `harness/features/<ID
 
 ## State Summary
 
-draft: 0, reviewable: 0, active: 2, blocked: 0, passing: 21, retired: 0
+draft: 0, reviewable: 0, active: 2, blocked: 0, passing: 22, retired: 0
 
 ## Feature Lookup
 
 | ID | State | Area | Title | Last run |
 | --- | --- | --- | --- | --- |
+| MK-ADR-001 | passing | docs | Architecture decision records: new, supersede, list, check | 2026-12-03 |
 | MK-CHECKS-001 | passing | checks | Edit checks: post-tool hook runs repo checks on every agent edit | 2026-12-03 |
 | MK-CLAUDE-001 | active | adapters | Claude Code adapter: plugin, hooks, CLAUDE.md import and adapter registry | 2026-11-27 |
 | MK-CODEX-001 | active | adapters | Codex CLI adapter: AGENTS.md, .agents/skills, .codex/hooks.json bridge, apply_patch parsing, ask fallback | 2026-11-27 |

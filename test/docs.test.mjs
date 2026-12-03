@@ -20,8 +20,8 @@ function layeredRepo(dir) {
   put(dir, "api/CLAUDE.md", "# API\n\nSee [tenancy](../docs/tenancy.md#rules) and [site](https://example.com).\n");
   put(dir, "docs/tenancy.md", "# Tenancy\n\nBusiness rules: KB:tenancy. Code sample: `[x](nowhere.md)`.\n\n```md\n[y](also-nowhere.md)\n```\n");
   put(dir, "docs/adr/README.md", "| ADR | Decision |\n| --- | --- |\n| [ADR-0001](0001-first.md) | First |\n| [ADR-0002](0002-second.md) | Second |\n");
-  put(dir, "docs/adr/0001-first.md", "# ADR-0001\n");
-  put(dir, "docs/adr/0002-second.md", "# ADR-0002\n");
+  put(dir, "docs/adr/0001-first.md", "# ADR-0001: First\n\n- Status: Accepted\n- Date: 2026-01-01\n");
+  put(dir, "docs/adr/0002-second.md", "# ADR-0002: Second\n\n- Status: Accepted\n- Date: 2026-01-02\n");
   put(dir, "docs/kb-links.md", "| Id | Location |\n| --- | --- |\n| `KB:index` | `knowledge/business/index.md` |\n| `KB:tenancy` | `knowledge/business/tenancy.md` |\n");
   put(dir, ".claude/skills/migration/SKILL.md", "---\nname: migration\n---\n\n# Migration\n");
   put(dir, "bin/tool.mjs", "export const x = 1;\n");

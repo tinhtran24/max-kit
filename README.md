@@ -64,6 +64,7 @@ Run inside a knowledgebase (`npm run <script>` wraps each one).
 | `mk plan items [--markdown]` / `plan items --check --file f` | The plan items every plan must answer; check a plan text |
 | `mk evidence add <ID> (--pr <url> \| --run <file> \| --url <url>)` | Add one evidence line to a feature; a PR is recorded with its merge and CI state |
 | `mk pr-body from-plan [<plan>] [--out f]` / `pr-body check [--filled]` | Build the PR body from the plan and the feature's evidence; check its sections (and that they are filled) |
+| `mk adr new "<title>" [--supersedes N] [--partly]` / `adr supersede` / `adr list` / `adr check` | Architecture decision records: numbering, template, index, supersede links both ways |
 | `mk docs check [<id>]` | Docs gate for app repos: line budgets, ADR and link-table ids, relative links, routing tables; `mk check` runs it too |
 | `mk skills lint` / `skills list` | Check skill packs; list packs |
 | `max-kit adapters list` / `adapters show <id>` | Runtimes the kit can render for |
@@ -171,7 +172,7 @@ Hosts that cannot read a PR template from a file (set it as the repository's def
 ```
 
 - `budgets`: maximum lines per file; an exact name wins over a glob.
-- `adr`: every `ADR-NNNN` outside code spans names a file in `dir` (`pattern` changes the form).
+- `adr`: every `ADR-NNNN` outside code spans names a file in `dir` (`pattern` changes the form), and the records pass `mk adr check`: `NNNN-short-title.md` names, a `# ADR-NNNN: Title` heading, a Status starting with Proposed, Accepted, Rejected, Deprecated or Superseded, a `YYYY-MM-DD` Date, "superseded by" and "Supersedes:" naming each other, and an index (`adr.index`, default `README.md`) that lists every record in order.
 - `links`: every `KB:<id>` is a row of the link table, and no other text file holds a path matching `forbidPaths`, so moving the knowledgebase means editing one file.
 - `relativeLinks` (default on): local Markdown links resolve.
 - `routing`: in these files' tables, every path in backticks exists (placeholders with `...`, `<>` or `*` are skipped).

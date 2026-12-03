@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../../schemas/feature.json
+id: MK-ADR-001
+title: "Architecture decision records: new, supersede, list, check"
+area: docs
+priority: medium
+state: passing
+verification_level: contract
+trigger:
+  type: user_request
+  summary: "Phase 10 step 9f of docs/plan.md: decisions live in the repository as
+    numbered records that are never reused, with an index and supersede links
+    kept in sync."
+behavior: >
+  mk adr new numbers the next record from a template and adds an index row;
+  --supersedes and mk adr supersede mark the older record (fully or partly) and
+  add a Supersedes line to the newer one, and note it in the index. mk adr check
+  and mk docs check enforce names, headings, status, date, supersede links in
+  both directions and an index that lists every record in order. The folder
+  comes from --dir, the docs entry's adr.dir, or docs/adr.
+scope:
+  in:
+    - src/core/adr.mjs, src/cli/adr.mjs, the ADR check inside docs check
+    - adr.index in schemas/config.json; interview-docs mentions mk adr
+  out:
+    - writing the decision text (people and the docs skills do that)
+acceptance:
+  - id: AC1
+    then: new numbers records, writes the template and keeps the index in order; it
+      refuses unknown supersedes and other statuses
+  - id: AC2
+    then: superseding fully or partly links both records and the index, and
+      repeating it changes nothing
+  - id: AC3
+    then: check reports bad names, headings, statuses, dates, duplicate numbers,
+      one-way supersede links and index drift; existing real-world records with
+      free-form status text pass
+  - id: AC4
+    then: mk adr resolves the folder from the docs entry and mk docs check reports
+      ADR errors
+watch:
+  - src/core/adr.mjs
+  - src/cli/adr.mjs
+verification:
+  mode: automated
+  commands:
+    - run: npm test
+      covers: [ AC1, AC2, AC3, AC4 ]
+  expected_result: "test/adr.test.mjs passes with the full suite."
+evidence:
+  - harness/runs/2026-12-03-verify-mk-adr-001.md
+unknowns: []
+updated_at: 2026-12-03
+last_verified_at: 2026-12-03

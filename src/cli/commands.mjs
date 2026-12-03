@@ -5,6 +5,7 @@ export const COMMANDS = {
   hook: ["./hook.mjs", "Hook entry point for agent runtimes: hook <event> --runtime <id>"],
   check: ["./check.mjs", "Quality gate: harness lint, index, log, links, boot budget, sync"],
   new: ["./new.mjs", "new feature <ID> \"<title>\" <area> [trigger] | new run <ID[,ID]> <slug> [--repo <id>] [--level <level>]"],
+  adr: ["./adr.mjs", "Architecture decision records: adr new \"<title>\" [--supersedes N] | supersede <old> <new> | list | check"],
   evidence: ["./evidence.mjs", "Add one evidence line to a feature: evidence add <ID> (--pr <url> | --run <file> | --url <url>)"],
   verify: ["./verify.mjs", "Run a feature's verification commands and record the evidence: verify <ID> [--repo <id>] [--tier high|low] [--allow-risky] [--dry-run]"],
   log: ["./log.mjs", "Append to this month's log: log <kind> \"<title>\" [note ...]"],
@@ -41,5 +42,6 @@ export const SUBCOMMANDS = {
   new: ["feature", "run"],
   checks: ["list", "run"],
   docs: ["check"],
-  evidence: ["add"]
+  evidence: ["add"],
+  adr: ["new", "supersede", "list", "check"]
 };
