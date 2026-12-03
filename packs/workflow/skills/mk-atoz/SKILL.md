@@ -75,9 +75,8 @@ issue-label and review rules summarized here.
 
 - **Plan, then fan out.** Plan with `mk-plan` (or an equivalent installed
   workflow) and split the work into pieces with disjoint file ownership. Run
-  independent pieces in parallel sub-sessions (or `mk-orchestrate` /
-  `delegate_agent capability` where sessions are unavailable), each in its own
-  worktree when it writes code. Dependent pieces wait for their inputs.
+  independent pieces as parallel subagents (`mk-orchestrate` keeps the job
+  graph, ownership and arbiter), each in its own worktree when it writes code. Dependent pieces wait for their inputs.
 - **Balance speed against quota.** Size concurrency to the account's remaining
   usage and the machine's headroom, route mechanical pieces to cheaper models
   and design-heavy pieces to stronger ones, and throttle before hitting a limit

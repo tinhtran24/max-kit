@@ -177,7 +177,7 @@ Before claiming Ready, self-check assertions in `fixtures/*`.
 | User asks skill to start `/goal` | Refuse; emit packet only if Ready |
 | Contradictory contract fields | Decision required / re-interview |
 | `--fast` on external-deps goal | Refuse fast; full path |
-| Core-only install (skill missing) | Document engineer kit required |
+| `mk-advise` or `mk-plan` missing | Say the workflow pack is required (`mk sync` after adding it to `packs`) |
 
 ## Security
 
@@ -189,8 +189,8 @@ Before claiming Ready, self-check assertions in `fixtures/*`.
 ## Boundaries
 
 - Not a generic orchestrator (`mk-vibe`, `mk-issue-to-plan` stay separate).
-- Requires engineer kit (depends on advise/plan surfaces). Core-only installs
-  will not receive this skill.
+- Needs the workflow pack (`mk-advise`, `mk-plan`); the continuity pack
+  requires it, so `mk sync` installs both.
 - Provider honesty: Codex may use `/goal`; Claude gets the same packet as a
   long-run session instruction — no claim of identical provider APIs.
 - Deeper runtime enforcement of the contract is out of scope for v1.

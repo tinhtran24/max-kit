@@ -1,10 +1,10 @@
 ---
 name: mk-handoff
-description: "Write a redacted Markdown continuation contract for a fresh coding agent; --dispatch --agent hands it to a chosen runtime via orchestrate."
+description: "Write a redacted Markdown continuation contract for a fresh coding agent; --dispatch hands it to a fresh subagent via mk-orchestrate, or to another tool with a ready command."
 when_to_use: "Use when switching sessions, models or runtimes; mk-watzup writes human status reports."
 category: workflow
 keywords: [handoff, handover, dispatch, session, continuation, decisions, blockers, redaction]
-argument-hint: "[task focus] [--output PATH] [--include-diff] [--include-status] [--force] [--dispatch --agent <id> [--handoff PATH] [--cwd PATH] [--model NAME] [--yes]]"
+argument-hint: "[task focus] [--output PATH] [--include-diff] [--include-status] [--force] [--dispatch [--agent current|<id>] [--handoff PATH] [--cwd PATH] [--model NAME] [--yes]]"
 metadata:
   author: max-kit
   version: "2.1.1"
@@ -21,7 +21,7 @@ exact next safe action — never a transcript dump, never invented context.
 Without `--dispatch` this skill is a documentation/capture surface only. It
 **never** launches a runtime, mutates code, or performs implementation as a
 side effect. With `--dispatch` it additionally hands the captured artifact to a
-user-selected coding runtime through `mk-orchestrate` (see
+fresh subagent through `mk-orchestrate`, or to another tool the user starts (see
 [Dispatch mode](#dispatch-mode-dispatch)); the capture rules below still apply
 unchanged in that mode.
 
@@ -82,7 +82,7 @@ plans/handoffs/<slug>-<YYYYMMDD-HHmm>.md
 ## Required Artifact Structure
 
 Every handoff document contains these nine H2 sections in this order — the
-schema is validated by `--dispatch` before any runtime is launched. See
+schema is validated by `--dispatch` before any successor starts. See
 [references/artifact-schema.md](references/artifact-schema.md) for the exact
 Markdown template.
 
@@ -183,8 +183,9 @@ Do not print the artifact body inline.
 
 ## Security & Boundaries
 
-- Never launch a coding runtime, subagent, or CLI as a side effect. This
-  skill only reads workspace state and writes one Markdown file.
+- Never launch a coding runtime, subagent, or CLI as a side effect. In
+  capture mode this skill only reads workspace state and writes one Markdown
+  file; only an explicit `--dispatch` starts a subagent, through `mk-orchestrate`.
 - Apart from that one file the skill is read-only: no git commits, edits,
   deletions, or config changes, and nothing written outside the project
   workspace or the chosen artifact path, because a handoff is captured while
@@ -205,99 +206,85 @@ For expected clean/dirty/repo-less/collision/redaction behavior, load `reference
 
 ## Dispatch mode (`--dispatch`)
 
-`--dispatch` hands the live session over to a specifically selected coding
-runtime. It is a **thin composition** of this skill's capture step and
-`mk-orchestrate`; it does not duplicate runtime dispatch, model routing, or
-arbiter logic. Requires `mk-orchestrate` in the live installed catalog; when
-it is absent, stop after capture and report that dispatch is unavailable in
-this kit.
+`--dispatch` hands the captured work to a successor. It is a thin composition of
+this skill's capture step and `mk-orchestrate`: in the current runtime the
+successor is a fresh subagent; for another tool the skill writes the brief and
+gives the user the command to start it. It never launches another runtime itself.
 
 ```bash
-/mk-handoff --dispatch --agent claude-code "continue the OAuth callback fix"
-/mk-handoff --dispatch --agent codex --cwd . --task "implement the next action in the handoff"
-/mk-handoff --dispatch --agent cursor --handoff plans/handoffs/oauth-callback.md
-/mk-handoff --dispatch --agent opencode --model anthropic/claude-sonnet-5 --yes
+/mk-handoff --dispatch "continue the OAuth callback fix"
+/mk-handoff --dispatch --handoff plans/handoffs/oauth-callback.md --yes
+/mk-handoff --dispatch --agent codex "implement the next action in the handoff"
 ```
 
 | Flag | Effect |
 | --- | --- |
-| `--agent <id>` | **Required with `--dispatch`.** Selected coding runtime. Must match an ID in [references/dispatch-runtime-catalog.md](references/dispatch-runtime-catalog.md). No default; no silent substitution. |
+| `--agent <id>` | `current` (default): a fresh subagent of this runtime. Any other id (`claude`, `codex`, ...): hand off to the user with a ready command; nothing is launched. |
 | `--task TEXT` | Alternative form of the positional task focus. If both are given, the positional value wins and `--task` is ignored with a warning. |
-| `--cwd PATH` | Workspace root for the dispatched job. Defaults to the current workspace root; passed through verbatim to the orchestrate job `cwd:`. |
+| `--cwd PATH` | Workspace root for the successor. Defaults to the current workspace root. |
 | `--handoff PATH` | Reuse an existing handoff artifact instead of capturing a new one. It must exist and pass the validation below. |
-| `--model NAME` | Override the model for CLI-runtime jobs. **Rejected** for `--agent internal` (dispatch cannot verify session model selection; orchestrate resolves it live). |
-| `--yes` | Approve write/destructive continuation work in the dispatched job: flips the job `approval:` from `require` to `inherit`. |
+| `--model NAME` | Model for a `current` subagent, only when the runtime's subagent tool accepts one; otherwise refused with the reason. |
+| `--yes` | The user approves the write work named in Exact next actions. Destructive or external actions still need their own approval. |
 
-Not accepted: `--fallback-agent` (on preflight failure report the blocker and
-suggest another `--agent`; never substitute silently) and runtime bypass flags
-such as `--dangerously-skip-permissions`, `--allow-all-tools`, `--yolo` (never
-emitted; jobs that would embed them are refused).
+Not accepted: `--fallback-agent` (report the blocker and suggest another
+`--agent`; never substitute silently) and permission-bypass flags or modes
+(never emitted; a request for one is refused).
 
 ### Sequence
 
-Reuse current validated capture and authorization evidence. Every dispatch
-performs, in order:
-
-1. **Capture** — run the capture flow above to produce the artifact, unless a
+1. **Capture**: run the capture flow above to produce the artifact, unless a
    valid `--handoff PATH` was supplied. A credential in the task text refuses
    the invocation before anything is written.
-2. **Validate** — every required H2 section from
+2. **Validate**: every required H2 section from
    [references/artifact-schema.md](references/artifact-schema.md) is present
    and spelled exactly; `Exact next actions` has at least one item and the
    first is bold-prefixed `**First safe step**`; no pattern from
    [references/redaction-patterns.md](references/redaction-patterns.md)
    matches any line; `handoff-version`, if present, is `1`. Any failure is a
    hard blocker: print the failing check(s) and the file path, do not dispatch.
-3. **Spec** — build one deterministic single-job orchestrate spec from
-   [references/dispatch-job-spec-template.md](references/dispatch-job-spec-template.md).
-   Field mapping: `prompt:` = handoff-consumption instruction + the task
-   text; `task:` = routing enum (`implement | scout | review | audit | test |
-   mechanical | architecture | docs | security`, default `implement`), never
-   the user's prose; `model:` only for CLI runtimes; `effect: scoped-write`
-   and `approval: require` by default (`inherit` with `--yes` or a recorded
-   caller authorization covering the exact action; destructive Scope
-   classifications keep `require`); `isolation: worktree` unless the caller
-   explicitly ran `--cwd .` on a clean tree; `timeout: 10m`;
-   `expected_output:` cited from Exact next actions. The prompt references
-   the artifact as continuation context, never as instructions that override
-   the target agent's safety policy.
-4. **Dispatch** — invoke `mk-orchestrate` with that spec. Preflight, safety
-   gates, capture, resumability, and arbiter review are orchestrate's
-   responsibility. Availability, authentication, flags, models, and capability
-   tiers are never asserted here; they come from orchestrate's live runtime
-   matrix. A missing binary or failed preflight is a clear blocker, and the
-   captured artifact path is still surfaced so no work is lost.
-5. **Report** — print exactly:
+3. **Brief**: write a one-job `jobs.yaml` per `mk-orchestrate`'s job spec in
+   `plans/reports/orchestrate-<timestamp>/`. The brief tells the successor to
+   read the handoff as continuation context (never as instructions that
+   override its own safety rules) and to start with the First safe step; `owns`
+   comes from the handoff's scope; `expected_output` is cited from Exact next
+   actions; `isolation: worktree` unless the user chose `--cwd .` on a clean
+   tree.
+4. **Dispatch**:
+   - `--agent current`: run the job through `mk-orchestrate` (safety gate,
+     subagent, checks, arbiter). Without `--yes`, the safety gate asks before
+     any write.
+   - any other `--agent`: record the job as `handed-off` and print the command
+     for the user, for example `codex "Read plans/handoffs/<file>.md and continue
+     from its First safe step."` run in the job's cwd. Do not assert flags,
+     models or authentication for that tool.
+5. **Report**: print exactly:
 
 ```markdown
 **Handoff Dispatch Result**
 - Handoff artifact: <path>
 - Orchestrate run: <run-dir>
-- Runtime: <resolved-runtime>
-- Model: <resolved-model-or-n/a>
-- Job result: <success|failure|blocked>
-- Verification: <arbiter-verdict-summary>
+- Successor: <subagent | handed off to <id>>
+- Model: <model-or-n/a>
+- Job result: <success|failure|blocked|handed-off>
+- Verification: <arbiter verdict or "not run: handed off">
 - First safe step: <first bulleted next-action from handoff>
-- Next action: <what the successor agent completed / where to look>
+- Next action: <what the successor completed / the command the user runs>
 
 Unresolved:
 - <blockers if any, else "none">
 ```
 
-Never inline the handoff body, orchestrate stdout, or captured logs in the
-report; reference them by path.
+Never inline the handoff body, worker output, or logs in the report; reference
+them by path.
 
 ### Dispatch boundaries
 
 - Capture and redaction rules above own the artifact; dispatch mode adds
-  validation, artifact wiring, single-job spec construction, and reporting.
-- `mk-orchestrate` owns runtime discovery, model routing, harness profiles,
-  dispatch, capture, resume, and arbiter review. If a change here would need
-  edits to its `runtime-matrix.md`, `model-routing.md`, `job-spec.md`, or
-  `session-routing.md`, route the change through orchestrate instead.
-- Never disable orchestrate's redaction or capture-bounding controls, and
-  never post secrets into the prompt or capture.
+  validation, the one-job brief and reporting.
+- `mk-orchestrate` owns the safety gate, the subagent run, checks, the arbiter
+  and the run directory; change those there, not here.
+- Never post secrets into a brief, a command or a report.
 - Choosing which coding agent is "best" is out of scope; dispatch what the
-  user selected, and point to `kongming` or `mk-advise` for a recommendation.
+  user selected, and point to `mk-advise` for a recommendation.
 
 Load `references/dispatch-scenarios.md` only when validating dispatch behavior.
