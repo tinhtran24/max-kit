@@ -1,0 +1,14 @@
+{
+  "description": "Machine-checked repository rules: size limits, house rules, API performance budgets.",
+  "requires": [
+    "workflow"
+  ],
+  "skills": [
+    "mk-house-rules",
+    "mk-perf-budgets",
+    "mk-size-limits"
+  ],
+  "agents": [],
+  "planned": [],
+  "plannedAgents": []
+}

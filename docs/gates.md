@@ -105,4 +105,13 @@ App repositories run their CI without the knowledgebase, so `mk ci emit <repo-id
 
 A gate only blocks merges when the branch rule requires passing builds (GitHub branch protection, Bitbucket "Require passing builds").
 
+
+## Recipes for repository rules
+
+The `gates` pack (add `"gates"` to `packs`, then `mk sync`) holds recipes for rules that live in a repository's own tooling and plug into the gates above:
+
+- `mk-size-limits`: class, method, parameter and complexity limits in the repository's linter (RuboCop, ESLint, Ruff, golangci-lint, PHPMD), on edit and in CI, changed only through a decision record.
+- `mk-house-rules`: one small scanner for grep-able team rules (no comments, forbidden constructs, module boundaries, a service contract) with reasons and narrow exemptions.
+- `mk-perf-budgets`: a budget per GET endpoint (p95 and query count), index coverage for searchable columns, and a perf gate on a large seeded dataset (Rails, Node, Django, Laravel, Go).
+
 Full schema: [schemas/config.json](../schemas/config.json).
