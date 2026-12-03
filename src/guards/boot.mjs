@@ -16,7 +16,8 @@ export function bootContext(cfg) {
   } catch {
     level = "";
   }
-  return `Knowledgebase control plane: ${cfg.root} (${cfg.project}). Relative paths below resolve from there.${level}
+  const planFirst = cfg.plan?.first ? `\nPlan first: before editing any file, write a plan that answers ${cfg.plan.items.map((it, i) => `${i + 1}. ${it.label}`).join("; ")} ("none" plus the reason when one does not apply), and wait for a person to approve it.\n` : "";
+  return `Knowledgebase control plane: ${cfg.root} (${cfg.project}). Relative paths below resolve from there.${level}${planFirst}
 
 Read before any non-trivial task, unless already in context: ${READ_ORDER.join(", ")}. Recent work: knowledge/synthesis/recent-changes.md.
 

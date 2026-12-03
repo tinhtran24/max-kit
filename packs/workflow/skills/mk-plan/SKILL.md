@@ -18,6 +18,7 @@ Create structured, verifiable implementation plans with phased execution roadmap
 
 - **Location**: All plans live under `plans/<timestamp>-<descriptive-slug>/`.
 - **Primary Files**: `plan.md` (index/summary) and `phase-NN-<name>.md` (execution details). `NN` is a whole number (`phase-02-api.md`); split work gets its own number, never a letter suffix such as `phase-02a-*`, which `mk plan` does not track and `mk plan validate` rejects.
+- **Plan items**: when the knowledgebase sets `plan.first` or `plan.items`, `mk plan create` adds a `## Plan items` section; answer every item ("none" and the reason when it does not apply) before asking for approval. `mk plan validate` fails on an unanswered item; `mk plan items --check --stdin` checks a plan written in chat.
 - **HTML Artifact**: When `--html` is passed, `plan.html` is the authoritative user-facing plan deliverable.
 - **Task Hydration**: Phases hydrate into project task management unless `--no-tasks` is specified.
 - **Harness link**: every plan delivers one harness feature. Reuse the matched feature from `knowledge/harness/features-index.md`, or create it (`mk new feature <ID> "<title>" <area>`) with the plan's acceptance criteria as its `acceptance`, then scaffold with `mk plan create --title "<title>" --phase "<name>" ... --feature <ID>`. The plan says how; `mk verify <ID>` proves done.

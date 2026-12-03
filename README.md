@@ -61,6 +61,7 @@ Run inside a knowledgebase (`npm run <script>` wraps each one).
 | `max-kit doctor` | Report setup problems |
 | `mk secrets <command>` | Encrypted local vault: `set`/`rotate` from stdin, `search`, `compare`, `import-env`, `run --env VAR=REF -- <program>` with output redaction, user approvals for agents, `audit` (see `mk secrets help`) |
 | `mk checks list` / `checks run <file...>` | The edit checks in `checks.onEdit`; the post-tool hook runs the same checks after every agent edit |
+| `mk plan items [--markdown]` / `plan items --check --file f` | The plan items every plan must answer; check a plan text |
 | `mk docs check [<id>]` | Docs gate for app repos: line budgets, ADR and link-table ids, relative links, routing tables; `mk check` runs it too |
 | `mk skills lint` / `skills list` | Check skill packs; list packs |
 | `max-kit adapters list` / `adapters show <id>` | Runtimes the kit can render for |
@@ -112,6 +113,15 @@ After every agent edit (Claude `Edit`/`Write`/`MultiEdit`/`NotebookEdit`, Codex 
 - A check that cannot start, times out (`timeoutSec`, default 60) or runs past the edit's budget (`budgetSec`, default 240) adds a warning instead: the file is not verified, but nothing is blocked.
 - `mk checks run <file...>` runs the same checks by hand or from a git hook. Turn the guard off with `"guards": { "disabled": ["checks"] }`.
 - Keep each check to one file and a few seconds. Whole-project suites belong in `mk verify` and CI.
+
+### Plan first
+
+`"plan": { "first": true }` (or `max-kit init --plan-first`) makes agents plan before they edit:
+
+- `sync` merges `"permissions": { "defaultMode": "plan" }` into `.claude/settings.json`, keeping every other key, so Claude Code sessions open read-only until a person approves the plan. Turning the option off later leaves that key; remove it by hand.
+- `AGENTS.md` gets a "Plan first" section with the items (runtimes without a plan mode follow it), and the session-start context repeats the rule.
+- `plan.items` replaces the eight default items (task and sources, scope, data changes, where the logic lives, interfaces and permissions, rules and risks, verification, docs impact and open questions). Each item is a label or `{ "label", "ask" }`.
+- `mk plan create` adds a `## Plan items` section; `mk plan validate` fails until every item is answered ("none" and the reason counts). `mk plan items --check --stdin` checks a plan written in chat or a PR body.
 
 ### Docs gate
 

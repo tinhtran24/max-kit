@@ -56,8 +56,10 @@ export default {
       ...(model.packSkills || []).flatMap((skill) => skill.files.map((f) => ({ path: `.claude/skills/${skill.name}/${f.path}`, content: f.content }))),
       ...(model.packAgents || []).map((a) => ({ path: `.claude/agents/${a.name}.md`, content: a.raw }))
     ];
+    const settings = model.plan?.first ? [{ path: ".claude/settings.json", json: { permissions: { defaultMode: "plan" } } }] : [];
     return [
       ...packFiles,
+      ...settings,
       {
         path: "CLAUDE.md",
         content: `${GENERATED}
